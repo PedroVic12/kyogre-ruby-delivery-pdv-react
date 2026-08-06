@@ -4,12 +4,16 @@ import { useState } from 'react';
 import { ClientsPage } from './pages/dashboard/ClientsPage';
 import { LoginPageComponent } from './pages/dashboard/LoginPage';
 import { ChatPage } from './pages/dashboard/ChatPage';
+
 import { CardapioDigitalPage } from './pages/cardapio/CardapioDigitalPage';
 import { ProductDetailsPage } from './pages/cardapio/ProductDetailsPage';
 import { CartProvider } from './contexts/CartContext';
+
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import './index.css';
+
+
 import { HomePage } from './pages/dashboard/HomePage';
 import { DashboardPedidosPage } from './pages/dashboard/DashboardPedidos';
 import PaginaComponentes from './pages/UI/pagina_componentes.js';

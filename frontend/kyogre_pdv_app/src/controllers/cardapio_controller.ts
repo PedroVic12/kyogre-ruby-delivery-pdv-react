@@ -1,7 +1,7 @@
 import { Category, Product } from "../types/menu";
 
 export default class CardapioService {
-  private baseUrl: string = 'https://raichu-server.up.railway.app/api';
+  private baseUrl: string = 'https://docker-raichu.onrender.com/api';
   private token: string | null;
 
   constructor(token: string | null) {
@@ -135,7 +135,7 @@ export default class CardapioService {
   }
 
   async loadSupabaseCardapio( storage_name: string): Promise<any[] | null> {
-    const baseUrl = 'https://raichu-server.up.railway.app/api';
+    const baseUrl = 'https://docker-raichu.onrender.com/api';
 
     try {
       const response = await fetch(`${baseUrl}/storage/files?folder=${storage_name}`, {

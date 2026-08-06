@@ -22,7 +22,7 @@ export function HomePage() {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch('https://raichu-server.up.railway.app/api/pedidos/status/finalizados',{
+        const response = await fetch('https://docker-raichu.onrender.com/api/pedidos/status/finalizados',{
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`, // Inclua o token no header

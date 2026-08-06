@@ -24,7 +24,7 @@ const UploadImage = ({ onUploadSuccess, storagePath }) => {
 
         try {
             console.log("Enviando arquivo para o Supabase via API...");
-            const response = await axios.post(`https://raichu-server.up.railway.app/api/storage/upload?folder=${storagePath}`, formData, {
+            const response = await axios.post(`https://docker-raichu.onrender.com/api/storage/upload?folder=${storagePath}`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },

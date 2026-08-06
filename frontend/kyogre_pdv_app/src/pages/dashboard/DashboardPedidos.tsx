@@ -31,6 +31,9 @@ export interface Order {
     carrinho: OrderItem[];
 }
 
+const API_ENDPOINT = 'https://docker-raichu.onrender.com/api'; // Rota da sua API para buscar pedidos
+
+
 // Componente OrderCard (Cartão de Pedido)
 interface OrderCardProps {
     order: Order;
@@ -204,7 +207,6 @@ export function DashboardPedidosPage() {
     const { token } = useAuth();
 
 
-    const API_ENDPOINT = 'https://raichu-server.up.railway.app/api/pedidos/'; // Rota da sua API para buscar pedidos
 
 
     const fetchOrders = async () => {
@@ -270,7 +272,7 @@ export function DashboardPedidosPage() {
             // Salvar os finalizados no supabase
             if (finalizados.length > 0){
 
-                const response = await fetch("https://raichu-server.up.railway.app/api/pedidos/status/finalizados", {
+                const response = await fetch("https://docker-raichu.onrender.com/api/pedidos/status/finalizados", {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -308,7 +310,7 @@ export function DashboardPedidosPage() {
         // Para cada novo pedido, atualize o status para "Em Processo"
         for (const pedido of novosPedidos) {
             try {
-                const UPDATE_API_ENDPOINT = `https://raichu-server.up.railway.app/api/pedidos/${pedido.id}/status?status=em processo`;
+                const UPDATE_API_ENDPOINT = `${API_ENDPOINT}/api/pedidos/${pedido.id}/status?status=em processo`;
                 const response = await fetch(UPDATE_API_ENDPOINT, {
                     method: 'PUT',
                     headers: {
@@ -345,7 +347,7 @@ export function DashboardPedidosPage() {
 
     //! Função para avançar o status do pedido
     const advanceOrder = async (orderId: number, nextStatus: string) => {
-        const UPDATE_API_ENDPOINT = `https://raichu-server.up.railway.app/api/pedidos/${orderId}/status?status=${nextStatus}`;
+        const UPDATE_API_ENDPOINT = `${API_ENDPOINT}/pedidos/${orderId}/status?status=${nextStatus}`;
     
         try {
             const response = await fetch(UPDATE_API_ENDPOINT, {
