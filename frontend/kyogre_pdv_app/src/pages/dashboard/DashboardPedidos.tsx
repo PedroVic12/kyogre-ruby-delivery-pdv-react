@@ -215,7 +215,7 @@ export function DashboardPedidosPage() {
         try {
             console.log("Iniciando busca de pedidos na API:", API_ENDPOINT);
 
-            const response = await fetch(API_ENDPOINT, {
+            const response = await fetch(`${API_ENDPOINT}/pedidos`, {
                 headers: {
                     'Authorization': `Bearer ${token}`, // Inclua o token no header
                     'Content-Type': 'application/json', // Boa prática incluir o Content-Type
@@ -310,7 +310,7 @@ export function DashboardPedidosPage() {
         // Para cada novo pedido, atualize o status para "Em Processo"
         for (const pedido of novosPedidos) {
             try {
-                const UPDATE_API_ENDPOINT = `${API_ENDPOINT}/api/pedidos/${pedido.id}/status?status=em processo`;
+                const UPDATE_API_ENDPOINT = `${API_ENDPOINT}/pedidos/${pedido.id}/status?status=em processo`;
                 const response = await fetch(UPDATE_API_ENDPOINT, {
                     method: 'PUT',
                     headers: {
