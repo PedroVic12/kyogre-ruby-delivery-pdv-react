@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilos globais leves (o resto é Tailwind utilitário) */
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body { min-height: 100dvh; }
+}
+
+@layer components {
+  /* Scroll horizontal suave para hero cards e categorias */
+  .scroll-x { scrollbar-width: none; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+}
+
+/* Animação de entrada simples para chat/painéis */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-pop { animation: pop-in .22s ease-out; }

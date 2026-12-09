@@ -1,0 +1,130 @@
+{
+  "fonte": "dados_de_exemplo (rode o scraper para atualizar)",
+  "atualizado_em": "2026-12-09T00:00:00",
+  "itens": [
+    {
+      "id": "hamburguer-x-tudao",
+      "nome": "X-Tudão Bix",
+      "descricao": "Pão artesanal, dois hambúrgueres, cheddar, bacon e maionese da casa.",
+      "preco": 34.9,
+      "categoria": "Hambúrgueres",
+      "tags": [
+        "mais pedido"
+      ],
+      "destaque": true
+    },
+    {
+      "id": "hamburguer-cheese-salad",
+      "nome": "Cheese Salad",
+      "descricao": "Pão brioche, hambúrguer, queijo mussarela, alface e tomate.",
+      "preco": 29.9,
+      "categoria": "Hambúrgueres",
+      "tags": []
+    },
+    {
+      "id": "hamburguer-smash-duplo",
+      "nome": "Smash Duplo",
+      "descricao": "Dois smashs prensados na chapa, queijo e molho especial.",
+      "preco": 32.5,
+      "categoria": "Hambúrgueres",
+      "tags": [
+        "novidade"
+      ]
+    },
+    {
+      "id": "porcao-batata-frita",
+      "nome": "Batata Frita Crocante",
+      "descricao": "Porção de batatas fritas na hora, crocantes por fora e macias por dentro.",
+      "preco": 19.9,
+      "categoria": "Porções",
+      "tags": [
+        "mais pedido"
+      ]
+    },
+    {
+      "id": "porcao-onion-rings",
+      "nome": "Onion Rings",
+      "descricao": "Anéis de cebola empanados e fritos, acompanha molho cheddar.",
+      "preco": 22.9,
+      "categoria": "Porções",
+      "tags": []
+    },
+    {
+      "id": "bebida-milkshake-ovomaltine",
+      "nome": "Milkshake Ovomaltine",
+      "descricao": "Milkshake cremoso com flocos crocantes de Ovomaltine.",
+      "preco": 24.9,
+      "categoria": "Bebidas",
+      "unidade": "500 ml",
+      "tags": [
+        "favorito"
+      ]
+    },
+    {
+      "id": "bebida-milkshake-ninho",
+      "nome": "Milkshake Ninho com Nutella",
+      "descricao": "Leite Ninho gelado com creme de avelã, batido na hora.",
+      "preco": 26.9,
+      "categoria": "Bebidas",
+      "unidade": "500 ml",
+      "tags": []
+    },
+    {
+      "id": "bebida-refrigerante",
+      "nome": "Refrigerante Lata",
+      "descricao": "Escolha sua marca favorita.",
+      "preco": 8.9,
+      "categoria": "Bebidas",
+      "tags": []
+    },
+    {
+      "id": "suco-laranja",
+      "nome": "Suco de Laranja Natural",
+      "descricao": "Suco natural espremido na hora.",
+      "preco": 12.9,
+      "categoria": "Sucos & Vitaminas",
+      "unidade": "300 ml · 500 ml",
+      "tags": []
+    },
+    {
+      "id": "suco-verde",
+      "nome": "Suco Verde Detox",
+      "descricao": "Maçã, cenoura, couve e um toque de hortelã.",
+      "preco": 14.9,
+      "categoria": "Sucos & Vitaminas",
+      "unidade": "300 ml · 500 ml",
+      "tags": []
+    },
+    {
+      "id": "acai-copo",
+      "nome": "Açaí no copo",
+      "descricao": "Açaí batido com xarope de guaraná, preparado na hora.",
+      "preco": 18.9,
+      "categoria": "Açaí",
+      "unidade": "300 ml",
+      "tags": []
+    },
+    {
+      "id": "acai-tigela",
+      "nome": "Açaí na tigela",
+      "descricao": "Açaí tradicional com granola e frutas da estação.",
+      "preco": 26.9,
+      "categoria": "Açaí",
+      "unidade": "500 ml",
+      "tags": [
+        "mais pedido"
+      ]
+    },
+    {
+      "id": "combo-familia",
+      "nome": "Combo Bix Família",
+      "descricao": "2 X-Tudões + batata grande + 2 refrigerantes.",
+      "preco": 49.9,
+      "categoria": "Combos",
+      "tags": [
+        "economia"
+      ],
+      "destaque": true
+    }
+  ]
+}
