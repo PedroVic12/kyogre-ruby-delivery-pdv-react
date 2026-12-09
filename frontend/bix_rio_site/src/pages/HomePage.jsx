@@ -1,0 +1,95 @@
+import { CONFIG } from "../config/site.js";
+import {
+  Button,
+  Card,
+  Column,
+  ProdutoCard,
+  Row,
+  SectionTitle,
+} from "../components/UI.jsx";
+import PromotionsCarousel from "../components/PromotionsCarousel.jsx";
+import { localizedProduct, useTranslation } from "../i18n/I18n.jsx";
+import { brl, linkWhats } from "../utils/formatters.js";
+
+export default function HomePage({ repo, onAdd, go }) {
+  const { locale, t } = useTranslation();
+  const destaques = repo.destaques(6).length
+    ? repo.destaques(6)
+    : repo.porCategoria("Hambúrgueres").slice(0, 3);
+  const combo = repo.buscarPorId("combo-familia");
+
+  return (
+    <Column gap={28}>
+      <PromotionsCarousel repo={repo} onNavigate={go} />
+      <section>
+        <SectionTitle title={t("popularTitle")} subtitle={t("popularSubtitle")} />
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {destaques.map((item) => (
+            <ProdutoCard key={item.id} item={item} onAdd={onAdd} added={false} />
+          ))}
+        </div>
+      </section>
+      {combo && (
+        <section>
+          <SectionTitle
+            title={t("homeComboTitle")}
+            subtitle={t("homeComboSubtitle")}
+          />
+          <Card className="bg-gradient-to-br from-brand-violet to-brand-pink text-white p-5">
+            <Row justify="between" align="center">
+              <Column gap={4}>
+                <h3 className="font-extrabold text-lg">{localizedProduct(combo, locale, "nome")}</h3>
+                <p className="text-sm text-white/85">{localizedProduct(combo, locale, "descricao")}</p>
+                <span className="font-extrabold text-2xl mt-1">{brl(combo.preco)}</span>
+              </Column>
+              <Button variant="soft" onClick={() => onAdd(combo.id)}>
+                {t("add")}
+              </Button>
+            </Row>
+          </Card>
+        </section>
+      )}
+      <section>
+        <SectionTitle title={t("homeVisit")} />
+        <Card>
+          <Row gap={14} align="start">
+            <div className="text-3xl">📍</div>
+            <Column gap={4} className="flex-1">
+              <b>{CONFIG.endereco}</b>
+              <small className="text-brand-ink/60">{t("open24h")}</small>
+              <small className="text-brand-ink/60">{CONFIG.telefoneDisplay}</small>
+            </Column>
+          </Row>
+          <Row gap={8} className="mt-4" wrap>
+            <Button variant="primary" size="sm" href={`tel:${CONFIG.telefoneLink}`}>
+              {t("callNow")}
+            </Button>
+            <Button
+              variant="whatsapp"
+              size="sm"
+              href={linkWhats(locale === "en" ? "Hi! I'd like to contact Bix Rio 👋" : undefined)}
+            >
+              💬 WhatsApp
+            </Button>
+            <Button variant="soft" size="sm" href={CONFIG.googleReviews}>
+              {t("seeReviews")}
+            </Button>
+          </Row>
+        </Card>
+      </section>
+      <section>
+        <SectionTitle
+          title={t("homeJoin")}
+          subtitle={t("homeJoinSubtitle")}
+        />
+        <Card
+          onClick={() => window.open(CONFIG.instagram, "_blank")}
+          className="text-center cursor-pointer"
+        >
+          <span className="text-4xl">📸</span>
+          <p className="font-bold mt-2">{t("followInstagram")}</p>
+        </Card>
+      </section>
+    </Column>
+  );
+}

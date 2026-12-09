@@ -20,3 +20,25 @@
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .animate-pop { animation: pop-in .22s ease-out; }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .qr-print-area,
+  .qr-print-area * {
+    visibility: visible !important;
+  }
+  .qr-print-area {
+    position: absolute;
+    inset: 0;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    width: 100%;
+  }
+  .qr-card {
+    break-inside: avoid;
+    border: 1px solid #ccc !important;
+  }
+}

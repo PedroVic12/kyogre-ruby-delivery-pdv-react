@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Bix Rio · Cardápio e pedidos",
+  "short_name": "Bix Rio",
+  "description": "Cardápio, ofertas e pedidos da Bix Rio.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8f1",
+  "theme_color": "#ff2e88",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

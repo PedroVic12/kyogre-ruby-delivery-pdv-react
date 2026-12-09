@@ -5,4 +5,8 @@ fronted_dev_template/template1/project/node_modules
 fronted_dev_template/template2/project/node_modules
 
 frontend/kyogre_pdv_app/node_modules
+backend/api/data/
+backend/api/node_modules/
+frontend/bix_rio_site/node_modules/
+frontend/bix_rio_site/scraper/__pycache__/
 

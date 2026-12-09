@@ -5,6 +5,11 @@
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "node-fetch": "^3.3.2",
-    "sqlite3": "^5.1.7"
+    "sqlite3": "^5.1.7",
+    "web-push": "^3.6.7"
+  },
+  "scripts": {
+    "start": "node api.js",
+    "start:push": "node push_server.js"
   }
 }

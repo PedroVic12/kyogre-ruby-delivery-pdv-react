@@ -1,0 +1,66 @@
+{
+  "fonte": "scraped (BigBi) — consolidado pelo scraper_precos.py",
+  "atualizado_em": "2026-12-09T13:01:47",
+  "itens": [
+    {
+      "nome": "cas Cafeteria Bebidas Sobremesas Açaí & Energéticos Açaí",
+      "preco": 300.0
+    },
+    {
+      "nome": "Whey Bomba BigBi",
+      "preco": 300.0
+    },
+    {
+      "nome": "raná em pó, amendoim e xarope de guaraná. Bomba Tropical",
+      "preco": 300.0
+    },
+    {
+      "nome": "uaraná em pó, amendoim e extrato de guaraná. Super Bomba",
+      "preco": 300.0
+    },
+    {
+      "nome": "extrato de guaraná e ginseng. Sucos & Vitaminas Tamanhos",
+      "preco": 300.0
+    },
+    {
+      "nome": "rope de morango, proteinato e guaraná em pó. Guaraproter",
+      "preco": 300.0
+    },
+    {
+      "nome": "anga, abacaxi, melancia, melão e beterraba. Tutti-frutti",
+      "preco": 300.0
+    },
+    {
+      "nome": "i, melancia, melão e beterraba. Sucos Especiais Tamanhos",
+      "preco": 300.0
+    },
+    {
+      "nome": "laranja, limão, gengibre, hortelã e mel. Mix com morango",
+      "preco": 300.0
+    },
+    {
+      "nome": "Sem salada Adicione até",
+      "preco": 2.0
+    },
+    {
+      "nome": "m Pão com pasta de atum, maionese e salada. Adicione até",
+      "preco": 2.0
+    },
+    {
+      "nome": "lé mignon Bife de carne ou frango, queijo, ovo, fritas e",
+      "preco": 2.0
+    },
+    {
+      "nome": "Sem fritas Americano",
+      "preco": 2.0
+    },
+    {
+      "nome": "Capuccino Pão na chapa Torrada Pão com ovo Toddy quente",
+      "preco": 300.0
+    },
+    {
+      "nome": "Água de coco Coco espumante Sobremesas Salada de frutas",
+      "preco": 300.0
+    }
+  ]
+}
