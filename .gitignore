@@ -9,4 +9,5 @@ backend/api/data/
 backend/api/node_modules/
 frontend/bix_rio_site/node_modules/
 frontend/bix_rio_site/scraper/__pycache__/
+frontend/bix_rio_site/scraper/output/
 

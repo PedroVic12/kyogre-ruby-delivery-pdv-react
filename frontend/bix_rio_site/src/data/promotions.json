@@ -8,8 +8,7 @@
     "descricao_en": "2 X-Tudão burgers + large fries + 2 soft drinks.",
     "rotulo": "Oferta da casa",
     "rotulo_en": "House special",
-    "emoji": "🍔",
-    "gradiente": "from-brand-pink to-brand-violet"
+    "emoji": "🍔"
   },
   {
     "id": "hamburguer-x-tudao",
@@ -20,7 +19,6 @@
     "descricao_en": "Artisan bun, cheddar, bacon, and house mayo.",
     "rotulo": "Mais pedido",
     "rotulo_en": "Best seller",
-    "emoji": "🍔",
-    "gradiente": "from-indigo-500 to-brand-violet"
+    "emoji": "🍔"
   }
 ]

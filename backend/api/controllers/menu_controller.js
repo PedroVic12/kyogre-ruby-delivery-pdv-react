@@ -73,7 +73,17 @@ class MenuController {
     if (price !== null && (!Number.isFinite(price) || price < 0 || price > 10000)) {
       return null;
     }
-    if (source.tags != null && !Array.isArray(source.tags)) return null;
+    if (
+      (source.tags != null &&
+        (!Array.isArray(source.tags) || source.tags.some((tag) => typeof tag !== "string"))) ||
+      ["descricao", "unidade", "imagem", "nome_en", "descricao_en"].some(
+        (field) => source[field] != null && typeof source[field] !== "string",
+      ) ||
+      (source.destaque != null && typeof source.destaque !== "boolean") ||
+      (source.disponivel != null && typeof source.disponivel !== "boolean")
+    ) {
+      return null;
+    }
 
     return {
       id: source.id,
@@ -82,7 +92,7 @@ class MenuController {
       preco: price,
       categoria: source.categoria.trim(),
       unidade: this.stringValue(source.unidade),
-      tags: (source.tags || []).filter((tag) => typeof tag === "string"),
+      tags: source.tags || [],
       destaque: source.destaque === true,
       disponivel: source.disponivel !== false,
       imagem: this.stringValue(source.imagem),

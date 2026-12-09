@@ -2,10 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Estilos globais leves (o resto é Tailwind utilitário) */
+:root {
+  color-scheme: light;
+  --brand-ink: 23 18 31;
+  --brand-cream: 255 247 242;
+  --surface: 255 255 255;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-ink: 245 239 247;
+  --brand-cream: 24 20 29;
+  --surface: 39 34 45;
+}
+
 @layer base {
   html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-  body { min-height: 100dvh; }
+  body {
+    min-height: 100dvh;
+    background-color: rgb(var(--brand-cream));
+    color: rgb(var(--brand-ink));
+    transition: background-color 180ms ease, color 180ms ease;
+  }
 }
 
 @layer components {
@@ -14,12 +32,46 @@
   .scroll-x::-webkit-scrollbar { display: none; }
 }
 
+:root[data-theme="dark"] .bg-white {
+  background-color: rgb(var(--surface));
+}
+
+:root[data-theme="dark"] .bg-white\/95 {
+  background-color: rgb(var(--surface) / 0.95);
+}
+
+:root[data-theme="dark"] .text-brand-pinkDark {
+  color: #ff6fae;
+}
+
+:root[data-theme="dark"] .bg-brand-ink {
+  background-color: #3a303c;
+}
+
 /* Animação de entrada simples para chat/painéis */
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(12px) scale(.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .animate-pop { animation: pop-in .22s ease-out; }
+
+@keyframes attention-wiggle {
+  0%, 91%, 100% { rotate: 0deg; }
+  93% { rotate: -8deg; }
+  95% { rotate: 8deg; }
+  97% { rotate: -5deg; }
+  99% { rotate: 4deg; }
+}
+
+.attention-vibrate {
+  animation: attention-wiggle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention-vibrate {
+    animation: none;
+  }
+}
 
 @media print {
   body * {

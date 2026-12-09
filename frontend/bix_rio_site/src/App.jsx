@@ -4,6 +4,7 @@ import { useCartController } from "./controllers/useCartController.js";
 import { useMenuController } from "./controllers/useMenuController.js";
 import { useNavigationController } from "./controllers/useNavigationController.js";
 import { useLanguageController } from "./controllers/useLanguageController.js";
+import { useThemeController } from "./controllers/useThemeController.js";
 import { usePwaController } from "./controllers/usePwaController.js";
 import { usePushController } from "./controllers/usePushController.js";
 import CartSheet from "./components/CartSheet.jsx";
@@ -24,15 +25,20 @@ import MenuPage from "./pages/MenuPage.jsx";
 
 export default function App() {
   const { locale, toggleLanguage } = useLanguageController();
+  const { theme, toggleTheme } = useThemeController();
 
   return (
     <I18nProvider locale={locale}>
-      <AppContent toggleLanguage={toggleLanguage} />
+      <AppContent
+        toggleLanguage={toggleLanguage}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      />
     </I18nProvider>
   );
 }
 
-function AppContent({ toggleLanguage }) {
+function AppContent({ toggleLanguage, theme, toggleTheme }) {
   const { locale, t } = useTranslation();
   const { rota, setRota, navegar } = useNavigationController(locale);
   const { repo, origemDados, carregandoMenu, erroMenu } = useMenuController();
@@ -67,6 +73,8 @@ function AppContent({ toggleLanguage }) {
       header={
         <AppBar
           onToggleLanguage={toggleLanguage}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onOpenQr={() => setQrAberto(true)}
           onEnableNotifications={enableNotifications}
           onDisableNotifications={disableNotifications}
@@ -115,14 +123,20 @@ function AppContent({ toggleLanguage }) {
       }
     >
       {carregandoMenu && (
-        <div className="fixed top-16 inset-x-0 z-20 text-center text-xs text-brand-ink/60 pointer-events-none">
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-brand-ink/10 bg-brand-pink/5 px-3 py-2 text-center text-xs text-brand-ink/60"
+        >
           {t("loadingMenu")}
         </div>
       )}
       {!carregandoMenu && origemDados === "exemplo" && (
-        <div className="fixed top-16 inset-x-0 z-20 text-center text-[10px] text-brand-ink/45 pointer-events-none">
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-brand-ink/10 bg-brand-pink/5 px-3 py-2 text-center text-xs text-brand-ink/60"
+        >
           {t("demoMenu")}
-          {erroMenu && <span className="block">{erroMenu}</span>}
+          {erroMenu && <span className="block">{t("menuLoadError")}</span>}
         </div>
       )}
 

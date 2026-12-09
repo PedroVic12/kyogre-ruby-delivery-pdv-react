@@ -1,5 +1,12 @@
-const CACHE_NAME = "bix-rio-v1";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/pwa-icon.svg"];
+const CACHE_NAME = "bix-rio-v2";
+const APP_SHELL = [
+  "/",
+  "/index.html",
+  "/manifest.webmanifest",
+  "/pwa-icon.svg",
+  "/pwa-192.png",
+  "/pwa-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -80,8 +87,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title || "Bix Rio", {
       body: payload.body || "",
-      icon: "/pwa-icon.svg",
-      badge: "/pwa-icon.svg",
+      icon: "/pwa-192.png",
+      badge: "/pwa-192.png",
       data: { url: payload.url || "/" },
     }),
   );

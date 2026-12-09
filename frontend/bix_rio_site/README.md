@@ -1,114 +1,126 @@
 # Bix Rio site
 
-Site React/Vite da Bix Rio. O `src/App.jsx` monta as páginas; telas, componentes,
-controladores, modelos, traduções e configuração ficam em módulos próprios.
+Site React/Vite da Bix Rio. O `src/App.jsx` monta as páginas; telas,
+componentes, controladores, modelos, traduções e configuração ficam em módulos
+separados.
 
-## Executar e compilar
+## Executar
+
+Terminal 1 — Node API para menu/SQLite e notificações:
+
+```bash
+cd ../../backend/api
+npm install
+PORT=8001 npm run start:site
+```
+
+Terminal 2 — site:
 
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-## Atualizar o cardápio
+O Vite encaminha `/api/menu` e `/api/push` para `localhost:8001`. A API antiga
+de pedidos e o backend Python não são substituídos.
 
-O scraper usa o ID do restaurante na URL do iFood e grava os itens no formato
-esperado pelo `MenuRepository`:
+## Fluxo do cardápio: iFood → Excel → revisão → SQLite
+
+Instale as dependências Python uma vez:
 
 ```bash
 python -m pip install -r scraper/requirements.txt
-python scraper/scraper_precos.py
 ```
 
-O resultado é `public/menu.json`. Cada item recebe um ID estável, categoria,
-descrição e preço em reais. Se o endpoint público do iFood mudar ou o cardápio
-não puder ser obtido, o script falha sem substituir o JSON existente. Confira
-os dados antes de publicar; nomes e descrições sem tradução permanecem em
-português no modo inglês.
+1. Raspe o cardápio para uma planilha editável:
 
-Testes locais do formato:
+   ```bash
+   python scraper/cli.py scrape
+   ```
+
+2. Revise ou altere `scraper/output/cardapio_bixrio.xlsx` com Excel ou pandas.
+   As colunas incluem `id`, `nome`, `descricao`, `preco`, `categoria`, `tags`,
+   `destaque`, `disponivel`, `imagem`, `nome_en` e `descricao_en`.
+3. Configure `MENU_IMPORT_TOKEN` no processo Node e o mesmo valor em
+   `MENU_API_TOKEN` no terminal Python. Em seguida publique a planilha revisada:
+
+   ```bash
+   python scraper/cli.py publish
+   ```
+
+O comando `publish` valida IDs, campos e preços; converte a planilha em dados
+para a API e o Node substitui o cardápio no SQLite numa transação. O tráfego da
+API usa JSON como formato de transporte, mas **não gera nem usa um arquivo
+JSON para armazenar o cardápio**. O banco persistido fica em
+`backend/api/data/menu.sqlite3` (ou no caminho de `MENU_DB_PATH`).
+
+O site busca `GET /api/menu`. Se a API ainda não tiver itens ou estiver
+indisponível, usa o cardápio de demonstração e informa o fallback. O Excel
+permanece como a cópia editável para a próxima revisão. O scraper não altera a
+planilha anterior se a consulta ao iFood falhar.
+
+Testes:
 
 ```bash
 cd scraper
 python -m unittest test_scraper_precos.py
 ```
 
-As ofertas do carrossel são mantidas separadamente em `src/data/promotions.json`.
-Edite esse arquivo para alterar o texto e os produtos destacados; não há
-descontos inventados pelo scraper.
+## Promoções, idioma e QR codes
 
-## Idioma e QR codes
+As ofertas do carrossel inicial ficam em `src/data/promotions.json` e são
+mantidas manualmente pela equipe; o scraper não inventa descontos. O botão
+`EN/PT` alterna a interface e o botão de lua/sol no cabeçalho alterna entre os
+temas claro e escuro, salvando a preferência no navegador. Produtos podem ter
+`nome_en` e `descricao_en` na planilha; sem esses campos, o texto original é
+mantido.
 
-O botão `EN/PT` alterna a interface e persiste a escolha no navegador. Os
-produtos e categorias usam `nome_en`, `descricao_en` e traduções de categoria
-quando disponíveis; sem esses campos, o texto original é mantido.
+O botão de QR no cabeçalho abre códigos dinâmicos para site/cardápio, WhatsApp,
+iFood, Instagram e avaliações. É possível baixar PNG ou imprimir/salvar todos
+em PDF pelo navegador. A geração do modal ocorre no browser e não executa o
+`CLI.py` local; esse CLI continua disponível para lotes de QR via terminal.
 
-O botão de QR no cabeçalho abre códigos dinâmicos para o site, WhatsApp, iFood,
-Instagram e avaliações. As imagens podem ser baixadas como PNG; **Imprimir /
-salvar PDF** abre a impressão do navegador. O gerador do modal roda no navegador
-e não executa o `CLI.py` local, que continua útil para gerar lotes de imagens
-via terminal.
-
-## Instalação como PWA
+## PWA e notificações
 
 O manifesto e service worker estão em `public/manifest.webmanifest` e
-`public/sw.js`. Em produção, publique o site em HTTPS; o Chrome permite testar
-em `localhost`. No celular, abra o site no Chrome e escolha **Instalar app** ou
-**Adicionar à tela inicial** no menu do navegador.
+`public/sw.js`; os ícones PNG de 192 e 512 pixels atendem à instalação do Chrome.
+Em produção, publique em HTTPS (Chrome permite testar em `localhost`) e
+encaminhe `/api/menu` e `/api/push` ao Node. O service worker mantém o app shell
+e a última resposta do menu disponíveis offline.
 
-## Web push e agendamento Python
-
-O serviço de notificações é um processo Node separado para não substituir a API
-Python atual:
+Gere as chaves VAPID no diretório `../../backend/api`:
 
 ```bash
-cd ../../backend/api
-npm install
 npx web-push generate-vapid-keys
 ```
 
-Configure no ambiente do Node as chaves geradas e um token administrativo
-forte, sem gravá-los no Git:
+Configure no ambiente do Node, sem colocar os valores no Git:
 
 ```text
 VAPID_PUBLIC_KEY=...
 VAPID_PRIVATE_KEY=...
 VAPID_SUBJECT=mailto:contato@seudominio.com
 PUSH_ADMIN_TOKEN=...
+MENU_IMPORT_TOKEN=...
 PUSH_ALLOWED_ORIGIN=https://seudominio.com
 PORT=8001
 ```
 
-Inicie com `npm run start:push`. Para desenvolvimento, o Vite encaminha
-`/api/push` para `localhost:8001`. Em produção, encaminhe essa rota ao serviço
-Node ou defina `VITE_PUSH_API_BASE_URL` antes do build para apontar à API HTTPS.
-Configure HTTPS e CORS para o domínio real antes de habilitar push; não exponha
-`PUSH_ADMIN_TOKEN` no frontend.
+Use `MENU_IMPORT_TOKEN` também como `MENU_API_TOKEN` no ambiente Python.
+`MENU_API_URL` pode apontar para outro endereço; por padrão é
+`http://localhost:8001/api/menu/import`.
 
-O botão de sino pede permissão explicitamente e permite cancelar a inscrição.
-O Node guarda inscrições em `backend/api/data/`, diretório ignorado pelo Git.
+O botão de sino pede consentimento e permite cancelar a inscrição. As
+notificações programadas são definidas em
+`../../backend/api/notifications/schedule.json`; configure
+`PUSH_ADMIN_TOKEN` e, se necessário, `PUSH_API_URL` no ambiente Python. Rode
+`../../backend/api/scripts/send_scheduled_notifications.py` a cada minuto via
+cron/Agendador de Tarefas. O SQLite de estado evita reenvio no mesmo dia.
+Notificações push exigem HTTPS em produção e os valores secretos permanecem
+somente no servidor.
 
-Edite `backend/api/notifications/schedule.json` para agendar mensagens:
+## Build
 
-```json
-{
-  "timezone": "America/Sao_Paulo",
-  "notifications": [
-    {
-      "id": "oferta-almoco",
-      "time": "11:30",
-      "title": "Novidade na Bix Rio",
-      "body": "Confira as ofertas de hoje.",
-      "url": "/",
-      "enabled": true
-    }
-  ]
-}
+```bash
+npm run build
 ```
-
-Configure `PUSH_ADMIN_TOKEN` e, se necessário, `PUSH_API_URL` no ambiente do
-Python. Execute `backend/api/scripts/send_scheduled_notifications.py` a cada
-minuto por cron/Agendador de Tarefas. O script usa SQLite local para impedir
-envios duplicados no mesmo dia; o arquivo de estado também fica em
-`backend/api/data/`.

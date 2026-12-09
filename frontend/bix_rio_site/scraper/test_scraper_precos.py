@@ -61,6 +61,7 @@ class ScraperFormatTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             workbook = save_menu_excel(source_items, Path(directory) / "menu.xlsx")
             editable_data = pd.read_excel(workbook, sheet_name="Cardapio")
+            editable_data["descricao"] = editable_data["descricao"].astype("object")
             editable_data.loc[0, "descricao"] = "Descrição revisada"
             editable_data.to_excel(workbook, sheet_name="Cardapio", index=False)
             published_items = read_menu_excel(workbook)

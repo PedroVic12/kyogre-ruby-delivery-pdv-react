@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext } from "react";
 const messages = {
   pt: {
     language: "English",
+    themeLight: "Mudar para tema claro",
+    themeDark: "Mudar para tema escuro",
     installApp: "Instalar app",
     notifications: "Ativar notificações",
     disableNotifications: "Desativar notificações",
@@ -91,7 +93,8 @@ const messages = {
     chatPlaceholder: "Escreva sua dúvida...",
     chatCall: "Preferir voz? Ligar agora",
     loadingMenu: "Carregando cardápio…",
-    demoMenu: "Dados de demonstração — rode o scraper para carregar os preços reais",
+    demoMenu: "Cardápio de demonstração — publique a planilha revisada para carregar os preços atuais",
+    menuLoadError: "Não foi possível carregar o cardápio da API.",
     categories: {
       Hambúrgueres: "Burgers",
       Porções: "Sides",
@@ -107,6 +110,8 @@ const messages = {
   },
   en: {
     language: "Português",
+    themeLight: "Switch to light mode",
+    themeDark: "Switch to dark mode",
     installApp: "Install app",
     notifications: "Enable notifications",
     disableNotifications: "Disable notifications",
@@ -195,7 +200,8 @@ const messages = {
     chatPlaceholder: "Type your question...",
     chatCall: "Prefer to call? Call now",
     loadingMenu: "Loading menu…",
-    demoMenu: "Sample menu data — run the scraper to load current prices",
+    demoMenu: "Sample menu — publish the reviewed spreadsheet to load current prices",
+    menuLoadError: "Could not load the menu from the API.",
     categories: {
       Hambúrgueres: "Burgers",
       Porções: "Sides",

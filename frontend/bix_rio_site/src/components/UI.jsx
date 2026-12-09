@@ -147,7 +147,7 @@ export function SectionTitle({ title, subtitle, action }) {
   return (
     <Row justify="between" className="mb-3">
       <Column gap={2}>
-        <h2 className="text-xl font-extrabold text-brand-ink flex items-center gap-2">
+        <h2 className="text-lg sm:text-xl font-extrabold text-brand-ink flex items-center gap-2">
           <span className="inline-block w-2 h-6 rounded-full bg-brand-pink" />
           {title}
         </h2>
@@ -171,13 +171,17 @@ export function Stars({ value = 5, size = "text-base" }) {
 export function ProdutoCard({ item, onAdd, added = false }) {
   const { locale, t } = useTranslation();
   return (
-    <Card className="flex flex-col gap-2 animate-pop">
-      <div className="flex items-start justify-between gap-2">
-        <h4 className="font-bold leading-snug">{localizedProduct(item, locale, "nome")}</h4>
+    <Card className="flex min-w-0 flex-col gap-2 animate-pop">
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <h4 className="min-w-0 break-words text-base font-bold leading-snug sm:text-lg">
+          {localizedProduct(item, locale, "nome")}
+        </h4>
         {item.temPreco ? (
-          <span className="text-brand-pink font-extrabold whitespace-nowrap">{brl(item.preco)}</span>
+          <span className="shrink-0 whitespace-nowrap text-sm font-extrabold text-brand-pink sm:text-base">
+            {brl(item.preco)}
+          </span>
         ) : (
-          <span className="text-xs text-brand-ink/50">{t("consult")}</span>
+          <span className="shrink-0 text-xs text-brand-ink/50">{t("consult")}</span>
         )}
       </div>
       {item.descricao && (
@@ -232,14 +236,14 @@ export function FabStack({ onCall, onWhats, extraSlot }) {
       <button
         onClick={onWhats}
         aria-label={t("messageWhats")}
-        className="w-14 h-14 rounded-full bg-[#25D366] text-white text-2xl shadow-soft flex items-center justify-center hover:scale-110 transition"
+        className="attention-vibrate flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-2xl text-white shadow-soft transition hover:scale-110"
       >
         💬
       </button>
       <button
         onClick={onCall}
         aria-label={t("callStore")}
-        className="w-14 h-14 rounded-full bg-brand-pink text-white text-2xl shadow-soft flex items-center justify-center hover:scale-110 transition"
+        className="attention-vibrate flex h-14 w-14 items-center justify-center rounded-full bg-brand-pink text-2xl text-white shadow-soft transition hover:scale-110"
       >
         📞
       </button>
@@ -263,6 +267,8 @@ export function Scaffold({ header, children, footer, overlay }) {
 
 export function AppBar({
   onToggleLanguage,
+  theme,
+  onToggleTheme,
   onOpenQr,
   onEnableNotifications,
   onDisableNotifications,
@@ -283,22 +289,32 @@ export function AppBar({
             </small>
           </Column>
         </Row>
-        <Row gap={6}>
+        <Row gap={3}>
           <button
             type="button"
             onClick={onToggleLanguage}
             aria-label={t("language")}
             title={t("language")}
-            className="h-9 min-w-9 rounded-full bg-white px-2 text-xs font-bold shadow-soft"
+            className="h-8 min-w-8 shrink-0 rounded-full bg-white px-2 text-xs font-bold shadow-soft"
           >
             {locale === "pt" ? "EN" : "PT"}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? t("themeLight") : t("themeDark")}
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? t("themeLight") : t("themeDark")}
+            className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
+          >
+            {theme === "dark" ? "☀️" : "🌙"}
           </button>
           <button
             type="button"
             onClick={onOpenQr}
             aria-label={t("qrCodes")}
             title={t("qrCodes")}
-            className="h-9 w-9 rounded-full bg-white shadow-soft"
+            className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
           >
             ▦
           </button>
@@ -307,7 +323,7 @@ export function AppBar({
             onClick={notificationsEnabled ? onDisableNotifications : onEnableNotifications}
             aria-label={notificationsEnabled ? t("disableNotifications") : t("notifications")}
             title={notificationsEnabled ? t("disableNotifications") : t("notifications")}
-            className="h-9 w-9 rounded-full bg-white shadow-soft"
+            className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
           >
             {notificationsEnabled ? "🔕" : "🔔"}
           </button>
@@ -317,7 +333,7 @@ export function AppBar({
               onClick={onInstall}
               aria-label={t("installApp")}
               title={t("installApp")}
-              className="h-9 w-9 rounded-full bg-white shadow-soft"
+              className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
             >
               ⬇
             </button>
@@ -327,7 +343,7 @@ export function AppBar({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("instagramLink")}
-            className="w-9 h-9 rounded-full bg-white shadow-soft flex items-center justify-center text-sm"
+            className="hidden sm:flex w-9 h-9 shrink-0 rounded-full bg-white shadow-soft items-center justify-center text-sm"
           >
             IG
           </a>
@@ -336,7 +352,7 @@ export function AppBar({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("googleLink")}
-            className="w-9 h-9 rounded-full bg-white shadow-soft flex items-center justify-center text-sm"
+            className="hidden sm:flex w-9 h-9 shrink-0 rounded-full bg-white shadow-soft items-center justify-center text-sm"
           >
             ★
           </a>

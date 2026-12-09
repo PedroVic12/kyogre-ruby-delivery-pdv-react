@@ -62,7 +62,7 @@ class MenuModel {
                 disponivel, imagem, nome_en, descricao_en
          FROM menu_items
          WHERE disponivel = 1
-         ORDER BY categoria, nome COLLATE NOCASE`,
+         ORDER BY rowid`,
       ),
       this.all("SELECT value FROM menu_metadata WHERE key = 'updated_at'"),
     ]);
