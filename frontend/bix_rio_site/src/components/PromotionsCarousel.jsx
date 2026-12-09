@@ -136,6 +136,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
       </div>
       <div
         ref={viewportRef}
+        role="group"
         aria-label={t("homeFeaturedTitle")}
         className="overflow-x-auto scroll-x snap-x snap-mandatory scrollbar-hide"
         onScroll={handleScroll}

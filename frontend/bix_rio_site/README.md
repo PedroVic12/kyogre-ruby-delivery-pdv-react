@@ -69,11 +69,12 @@ python -m unittest test_scraper_precos.py
 ## Promoções, idioma e QR codes
 
 As ofertas do carrossel inicial ficam em `src/data/promotions.json` e são
-mantidas manualmente pela equipe; o scraper não inventa descontos. O botão
-`EN/PT` alterna a interface e o botão de lua/sol no cabeçalho alterna entre os
-temas claro e escuro, salvando a preferência no navegador. Produtos podem ter
-`nome_en` e `descricao_en` na planilha; sem esses campos, o texto original é
-mantido.
+mantidas manualmente pela equipe; o scraper não inventa descontos. O carrossel
+avança automaticamente e também permite navegar pelas setas e indicadores. O
+botão `EN/PT` alterna a interface e o botão de lua/sol no cabeçalho alterna
+entre os temas claro e escuro, salvando a preferência no navegador. Produtos
+podem ter `nome_en` e `descricao_en` na planilha; sem esses campos, o texto
+original é mantido.
 
 O botão de QR no cabeçalho abre códigos dinâmicos para site/cardápio, WhatsApp,
 iFood, Instagram e avaliações. É possível baixar PNG ou imprimir/salvar todos

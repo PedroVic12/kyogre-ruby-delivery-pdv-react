@@ -26,7 +26,7 @@ export default function CartSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white rounded-t-blob p-5 animate-pop max-h-[70vh] overflow-y-auto"
+        className="w-full max-w-lg bg-white rounded-t-blob p-4 sm:p-5 animate-pop max-h-[70vh] overflow-y-auto"
         onClick={(event) => event.stopPropagation()}
       >
         <Row justify="between" className="mb-4">
@@ -42,36 +42,40 @@ export default function CartSheet({
         <Column gap={10}>
           {linhas.map(({ item, quantidade }) =>
             item ? (
-              <Row
+              <div
                 key={item.id}
-                justify="between"
-                align="center"
-                className="border-b border-brand-ink/10 pb-2"
+                className="flex min-w-0 flex-col gap-2 border-b border-brand-ink/10 pb-2 sm:flex-row sm:items-center sm:justify-between"
               >
-                <Column gap={0}>
-                  <b>{localizedProduct(item, locale, "nome")}</b>
-                  <small className="text-brand-ink/60">
+                <Column gap={0} className="min-w-0 flex-1">
+                  <b className="break-words text-sm sm:text-base">
+                    {localizedProduct(item, locale, "nome")}
+                  </b>
+                  <small className="text-xs text-brand-ink/60 sm:text-sm">
                     {item.temPreco ? `${brl(item.preco)} ${t("unit")}` : t("priceOnRequest")} · x{quantidade}
                   </small>
                 </Column>
-                <Row gap={10} align="center">
-                  <span className="font-bold w-20 text-right">
+                <Row gap={8} align="center" justify="between" className="shrink-0 sm:justify-start">
+                  <span className="w-20 shrink-0 text-right text-sm font-bold sm:text-base">
                     {item.temPreco ? brl(item.preco * quantidade) : "—"}
                   </span>
-                  <button
-                    onClick={() => onAdd(item.id)}
-                    className="w-8 h-8 rounded-lg bg-brand-pink/10 text-brand-pink font-bold"
-                  >
-                    +
-                  </button>
-                  <button
-                    onClick={() => onRemove(item.id)}
-                    className="w-8 h-8 rounded-lg bg-brand-ink/10 text-brand-ink font-bold"
-                  >
-                    −
-                  </button>
+                  <Row gap={8}>
+                    <button
+                      onClick={() => onAdd(item.id)}
+                      aria-label={`${t("addMore")} ${localizedProduct(item, locale, "nome")}`}
+                      className="h-9 w-9 rounded-lg bg-brand-pink/10 font-bold text-brand-pink"
+                    >
+                      +
+                    </button>
+                    <button
+                      onClick={() => onRemove(item.id)}
+                      aria-label={`${t("removeOne")} ${localizedProduct(item, locale, "nome")}`}
+                      className="h-9 w-9 rounded-lg bg-brand-ink/10 font-bold text-brand-ink"
+                    >
+                      −
+                    </button>
+                  </Row>
                 </Row>
-              </Row>
+              </div>
             ) : null,
           )}
         </Column>

@@ -278,24 +278,24 @@ export function AppBar({
 }) {
   const { locale, t } = useTranslation();
   return (
-    <header className="sticky top-0 z-30 bg-brand-cream/90 backdrop-blur border-b border-brand-ink/10 px-4 py-3 safe-top">
-      <Row justify="between">
+    <header className="sticky top-0 z-30 bg-brand-cream/90 backdrop-blur border-b border-brand-ink/10 px-3 py-3 safe-top sm:px-4">
+      <Row justify="between" wrap className="gap-y-2">
         <Row gap={8}>
           <span className="text-2xl">🍔</span>
           <Column gap={0}>
             <b className="leading-none text-lg font-extrabold tracking-tight">{CONFIG.marca}</b>
-            <small className="text-[10px] text-brand-ink/60 uppercase tracking-widest">
+            <small className="hidden text-[10px] text-brand-ink/60 uppercase tracking-widest sm:block">
               Copacabana · 24h
             </small>
           </Column>
         </Row>
-        <Row gap={3}>
+        <Row gap={2} className="ml-auto shrink-0">
           <button
             type="button"
             onClick={onToggleLanguage}
             aria-label={t("language")}
             title={t("language")}
-            className="h-8 min-w-8 shrink-0 rounded-full bg-white px-2 text-xs font-bold shadow-soft"
+            className="h-7 min-w-7 shrink-0 rounded-full bg-white px-1.5 text-[11px] font-bold shadow-soft sm:h-8 sm:min-w-8 sm:px-2 sm:text-xs"
           >
             {locale === "pt" ? "EN" : "PT"}
           </button>
@@ -305,7 +305,7 @@ export function AppBar({
             aria-label={theme === "dark" ? t("themeLight") : t("themeDark")}
             aria-pressed={theme === "dark"}
             title={theme === "dark" ? t("themeLight") : t("themeDark")}
-            className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
+            className="h-7 w-7 shrink-0 rounded-full bg-white text-sm shadow-soft sm:h-8 sm:w-8"
           >
             {theme === "dark" ? "☀️" : "🌙"}
           </button>
@@ -314,7 +314,7 @@ export function AppBar({
             onClick={onOpenQr}
             aria-label={t("qrCodes")}
             title={t("qrCodes")}
-            className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
+            className="h-7 w-7 shrink-0 rounded-full bg-white text-sm shadow-soft sm:h-8 sm:w-8"
           >
             ▦
           </button>
@@ -323,7 +323,7 @@ export function AppBar({
             onClick={notificationsEnabled ? onDisableNotifications : onEnableNotifications}
             aria-label={notificationsEnabled ? t("disableNotifications") : t("notifications")}
             title={notificationsEnabled ? t("disableNotifications") : t("notifications")}
-            className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
+            className="h-7 w-7 shrink-0 rounded-full bg-white text-sm shadow-soft sm:h-8 sm:w-8"
           >
             {notificationsEnabled ? "🔕" : "🔔"}
           </button>
@@ -333,7 +333,7 @@ export function AppBar({
               onClick={onInstall}
               aria-label={t("installApp")}
               title={t("installApp")}
-              className="h-8 w-8 shrink-0 rounded-full bg-white shadow-soft"
+              className="h-7 w-7 shrink-0 rounded-full bg-white text-sm shadow-soft sm:h-8 sm:w-8"
             >
               ⬇
             </button>
@@ -372,16 +372,16 @@ export function BottomNav({ active, onChange }) {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-brand-ink/10 px-2 py-1.5 safe-bottom">
+    <nav className="fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-brand-ink/10 px-1.5 py-1.5 safe-bottom sm:px-2">
       <Row justify="between" align="stretch" className="max-w-3xl mx-auto">
         {tabs.map((tab) => (
           <button
             key={tab.k}
             onClick={() => onChange(tab.k)}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition ${active === tab.k ? "text-brand-pink bg-brand-pink/10" : "text-brand-ink/60 hover:text-brand-ink"}`}
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 whitespace-nowrap px-1 py-1.5 rounded-xl transition sm:px-3 ${active === tab.k ? "text-brand-pink bg-brand-pink/10" : "text-brand-ink/60 hover:text-brand-ink"}`}
           >
-            <span className="text-lg leading-none">{tab.icon}</span>
-            <span className="text-[11px] font-semibold">{tab.label}</span>
+            <span className="text-base leading-none sm:text-lg">{tab.icon}</span>
+            <span className="text-[10px] font-semibold sm:text-[11px]">{tab.label}</span>
           </button>
         ))}
       </Row>
