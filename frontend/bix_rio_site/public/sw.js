@@ -1,7 +1,9 @@
-const CACHE_NAME = "bix-rio-v2";
+const CACHE_NAME = "bix-rio-v3";
 const APP_SHELL = [
   "/",
-  "/index.html",
+  "/cardapio",
+  "/delivery",
+  "/contato",
   "/manifest.webmanifest",
   "/pwa-icon.svg",
   "/pwa-192.png",
@@ -51,12 +53,19 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/index.html", copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
           }
           return response;
         })
-        .catch(async () => (await caches.match(request)) || caches.match("/index.html")),
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          return (
+            (await cache.match(request)) ||
+            (await cache.match(url.pathname)) ||
+            (await cache.match("/")) ||
+            Response.error()
+          );
+        }),
     );
     return;
   }

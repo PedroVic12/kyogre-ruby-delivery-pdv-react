@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { CONFIG } from "../config/site.js";
+import { APP_ROUTES } from "../config/routes.js";
 import { brl } from "../utils/formatters.js";
 import { localizedProduct, useTranslation } from "../i18n/I18n.jsx";
 
@@ -143,14 +145,16 @@ export function Card({ className = "", onClick, children }) {
   );
 }
 
-export function SectionTitle({ title, subtitle, action }) {
+export function SectionTitle({ title, subtitle, action, level = 2 }) {
+  const Heading = level === 1 ? "h1" : "h2";
+
   return (
     <Row justify="between" className="mb-3">
       <Column gap={2}>
-        <h2 className="text-lg sm:text-xl font-extrabold text-brand-ink flex items-center gap-2">
+        <Heading className="text-lg sm:text-xl font-extrabold text-brand-ink flex items-center gap-2">
           <span className="inline-block w-2 h-6 rounded-full bg-brand-pink" />
           {title}
-        </h2>
+        </Heading>
         {subtitle && <p className="text-sm text-brand-ink/60 pl-4">{subtitle}</p>}
       </Column>
       {action}
@@ -280,15 +284,17 @@ export function AppBar({
   return (
     <header className="sticky top-0 z-30 bg-brand-cream/90 backdrop-blur border-b border-brand-ink/10 px-3 py-3 safe-top sm:px-4">
       <Row justify="between" wrap className="gap-y-2">
-        <Row gap={8}>
-          <span className="text-2xl">🍔</span>
-          <Column gap={0}>
-            <b className="leading-none text-lg font-extrabold tracking-tight">{CONFIG.marca}</b>
-            <small className="hidden text-[10px] text-brand-ink/60 uppercase tracking-widest sm:block">
-              Copacabana · 24h
-            </small>
-          </Column>
-        </Row>
+        <Link href={APP_ROUTES.inicio} aria-label={`${CONFIG.marca} — ${t("home")}`}>
+          <Row gap={8}>
+            <span className="text-2xl">🍔</span>
+            <Column gap={0}>
+              <b className="leading-none text-lg font-extrabold tracking-tight">{CONFIG.marca}</b>
+              <small className="hidden text-[10px] text-brand-ink/60 uppercase tracking-widest sm:block">
+                Copacabana · 24h
+              </small>
+            </Column>
+          </Row>
+        </Link>
         <Row gap={2} className="ml-auto shrink-0">
           <button
             type="button"
@@ -362,7 +368,7 @@ export function AppBar({
   );
 }
 
-export function BottomNav({ active, onChange }) {
+export function BottomNav({ active }) {
   const { t } = useTranslation();
   const tabs = [
     { k: "inicio", label: t("home"), icon: "🏠" },
@@ -375,14 +381,15 @@ export function BottomNav({ active, onChange }) {
     <nav className="fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-brand-ink/10 px-1.5 py-1.5 safe-bottom sm:px-2">
       <Row justify="between" align="stretch" className="max-w-3xl mx-auto">
         {tabs.map((tab) => (
-          <button
+          <Link
             key={tab.k}
-            onClick={() => onChange(tab.k)}
+            href={APP_ROUTES[tab.k]}
+            aria-current={active === tab.k ? "page" : undefined}
             className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 whitespace-nowrap px-1 py-1.5 rounded-xl transition sm:px-3 ${active === tab.k ? "text-brand-pink bg-brand-pink/10" : "text-brand-ink/60 hover:text-brand-ink"}`}
           >
             <span className="text-base leading-none sm:text-lg">{tab.icon}</span>
             <span className="text-[10px] font-semibold sm:text-[11px]">{tab.label}</span>
-          </button>
+          </Link>
         ))}
       </Row>
     </nav>

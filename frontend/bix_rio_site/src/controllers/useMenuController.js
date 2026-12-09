@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import menuExemplo from "../data/menu-exemplo.json";
 import { MenuRepository } from "../models/Menu.js";
 
-const API_BASE = (import.meta.env.VITE_MENU_API_BASE_URL || "/api").replace(/\/$/, "");
-
 export function useMenuController() {
   const [repo, setRepo] = useState(() => new MenuRepository(menuExemplo.itens));
   const [origemDados, setOrigemDados] = useState("exemplo");
@@ -13,7 +11,7 @@ export function useMenuController() {
   useEffect(() => {
     let cancelado = false;
 
-    fetch(`${API_BASE}/menu`)
+    fetch("/api/menu")
       .then((response) =>
         response.ok ? response.json() : Promise.reject(new Error("Não foi possível carregar o cardápio.")),
       )

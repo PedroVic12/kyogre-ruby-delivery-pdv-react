@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { APP_ROUTES, routeFromPath } from "../config/routes.js";
 import { linkWhats } from "../utils/formatters.js";
 
 export function useNavigationController(locale) {
-  const [rota, setRota] = useState("inicio");
+  const pathname = usePathname() || "/";
+  const router = useRouter();
+  const rota = routeFromPath(pathname);
 
   const navegar = (destino) => {
     if (destino === "whatsapp") {
@@ -13,9 +16,8 @@ export function useNavigationController(locale) {
       return;
     }
 
-    const rotasValidas = ["cardapio", "delivery", "contato"];
-    setRota(rotasValidas.includes(destino) ? destino : "inicio");
+    router.push(APP_ROUTES[destino] || APP_ROUTES.inicio);
   };
 
-  return { rota, setRota, navegar };
+  return { rota, navegar };
 }

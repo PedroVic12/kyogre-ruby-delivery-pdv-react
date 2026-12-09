@@ -1,8 +1,8 @@
 # Bix Rio site
 
-Site React/Vite da Bix Rio. O `src/App.jsx` monta as páginas; telas,
-componentes, controladores, modelos, traduções e configuração ficam em módulos
-separados.
+Site da Bix Rio em Next.js App Router. O `src/App.jsx` mantém a interface e os
+controladores existentes; o App Router oferece URLs próprias para início,
+cardápio, delivery e contato, com metadados renderizados no servidor.
 
 ## Executar
 
@@ -21,8 +21,27 @@ npm install
 npm run dev
 ```
 
-O Vite encaminha `/api/menu` e `/api/push` para `localhost:8001`. A API antiga
-de pedidos e o backend Python não são substituídos.
+Em desenvolvimento, o Next encaminha `/api/menu` e `/api/push` para
+`localhost:8001`. A API antiga de pedidos e o backend Python não são
+substituídos.
+
+## Deploy no Vercel e SEO
+
+Configure o diretório `frontend/bix_rio_site` como Root Directory no projeto
+Vercel. Defina `SITE_API_ORIGIN` como a origem HTTPS pública da API Node
+(obrigatória no Vercel; por exemplo, `https://api.seudominio.com`). O rewrite
+do Next encaminha `/api/*` para essa origem sem expor tokens no navegador.
+
+Quando o domínio estiver definido, configure também
+`NEXT_PUBLIC_SITE_URL=https://seudominio.com`. Se essa variável não estiver
+definida, em produção o site usa o domínio de produção fornecido pelo Vercel.
+Esses valores alimentam URLs canonical, Open Graph, sitemap e os dados
+estruturados do restaurante. O preview do Vercel é marcado como `noindex`.
+
+As páginas `/`, `/cardapio`, `/delivery` e `/contato` têm metadados próprios;
+`/robots.txt`, `/sitemap.xml` e a imagem social 1200×630 são gerados pelo Next.
+Atualize o endereço, telefone e perfis oficiais em `src/config/site.js` antes
+da publicação.
 
 ## Fluxo do cardápio: iFood → Excel → revisão → SQLite
 
@@ -85,9 +104,9 @@ em PDF pelo navegador. A geração do modal ocorre no browser e não executa o
 
 O manifesto e service worker estão em `public/manifest.webmanifest` e
 `public/sw.js`; os ícones PNG de 192 e 512 pixels atendem à instalação do Chrome.
-Em produção, publique em HTTPS (Chrome permite testar em `localhost`) e
-encaminhe `/api/menu` e `/api/push` ao Node. O service worker mantém o app shell
-e a última resposta do menu disponíveis offline.
+Em produção, publique em HTTPS (Chrome permite testar em `localhost`). O
+service worker mantém as rotas do app e a última resposta do menu disponíveis
+offline.
 
 Gere as chaves VAPID no diretório `../../backend/api`:
 

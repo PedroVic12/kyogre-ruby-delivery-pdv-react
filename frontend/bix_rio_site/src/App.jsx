@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { CONFIG } from "./config/site.js";
 import { useCartController } from "./controllers/useCartController.js";
@@ -18,10 +20,10 @@ import {
   Scaffold,
 } from "./components/UI.jsx";
 import { I18nProvider, useTranslation } from "./i18n/I18n.jsx";
-import ContatoPage from "./pages/ContatoPage.jsx";
-import DeliveryPage from "./pages/DeliveryPage.jsx";
-import HomePage from "./pages/HomePage.jsx";
-import MenuPage from "./pages/MenuPage.jsx";
+import ContatoPage from "./views/ContatoPage.jsx";
+import DeliveryPage from "./views/DeliveryPage.jsx";
+import HomePage from "./views/HomePage.jsx";
+import MenuPage from "./views/MenuPage.jsx";
 
 export default function App() {
   const { locale, toggleLanguage } = useLanguageController();
@@ -40,7 +42,7 @@ export default function App() {
 
 function AppContent({ toggleLanguage, theme, toggleTheme }) {
   const { locale, t } = useTranslation();
-  const { rota, setRota, navegar } = useNavigationController(locale);
+  const { rota, navegar } = useNavigationController(locale);
   const { repo, origemDados, carregandoMenu, erroMenu } = useMenuController();
   const { canInstall, install } = usePwaController();
   const {
@@ -83,7 +85,7 @@ function AppContent({ toggleLanguage, theme, toggleTheme }) {
           canInstall={canInstall}
         />
       }
-      footer={<BottomNav active={rota} onChange={setRota} />}
+      footer={<BottomNav active={rota} />}
       overlay={
         <>
           <CartBar

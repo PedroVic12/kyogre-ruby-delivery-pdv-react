@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 const STORAGE_KEY = "bix-rio-theme";
 
 export function useThemeController() {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === "undefined") return "light";
-    return window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
-  });
+  const [theme, setTheme] = useState("light");
+
+  useEffect(() => {
+    setTheme(window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light");
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

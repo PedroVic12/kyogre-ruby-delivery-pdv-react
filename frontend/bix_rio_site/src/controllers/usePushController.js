@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 
-const API_BASE = (import.meta.env.VITE_PUSH_API_BASE_URL || "/api").replace(/\/$/, "");
-
 function decodeApplicationServerKey(key) {
   const base64 = key.replace(/-/g, "+").replace(/_/g, "/");
   const binary = window.atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
@@ -9,7 +7,7 @@ function decodeApplicationServerKey(key) {
 }
 
 async function requestJson(path, options) {
-  const response = await fetch(`${API_BASE}${path}`, options);
+  const response = await fetch(`/api${path}`, options);
   if (!response.ok) {
     const detail = await response.text();
     throw new Error(detail || `Push API error (${response.status})`);
