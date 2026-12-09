@@ -119,7 +119,11 @@ export default async function LocaleRootLayout({ children, params }) {
   if (!isLocale(locale)) notFound();
 
   return (
-    <html lang={locale === "en" ? "en" : "pt-BR"} suppressHydrationWarning>
+    <html
+      lang={locale === "en" ? "en" : "pt-BR"}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

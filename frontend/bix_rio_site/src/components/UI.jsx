@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { CONFIG } from "../config/site.js";
 import { pathForRoute } from "../config/routes.js";
-import { brl } from "../utils/formatters.js";
+import { brl, linkWhats } from "../utils/formatters.js";
 import { localizedProduct, useTranslation } from "../i18n/I18n.jsx";
 
 export function Row({
@@ -237,6 +239,16 @@ export function FabStack({ onCall, onWhats, extraSlot }) {
   const { t } = useTranslation();
   return (
     <Column align="end" gap={12} className="fixed right-4 bottom-24 z-40 items-end">
+      <a
+        href={CONFIG.ifood}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("ifoodMenu")}
+        title={t("ifoodMenu")}
+        className="attention-vibrate flex h-14 w-14 items-center justify-center rounded-full bg-white text-sm shadow-soft transition hover:scale-110"
+      >
+        <IfoodMark />
+      </a>
       <button
         onClick={onWhats}
         aria-label={t("messageWhats")}
@@ -256,12 +268,15 @@ export function FabStack({ onCall, onWhats, extraSlot }) {
   );
 }
 
-export function Scaffold({ header, children, footer, overlay }) {
+export function Scaffold({ header, children, footer, siteFooter, overlay }) {
   return (
     <div className="min-h-dvh bg-brand-cream flex flex-col">
       {header}
-      <main className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-4 pb-28 pt-4 md:pb-6">
-        {children}
+      <main className="w-full flex-1 pb-28 md:pb-0">
+        <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4">
+          {children}
+        </div>
+        {siteFooter}
       </main>
       {overlay}
       {footer}
@@ -282,12 +297,19 @@ export function AppBar({
   canInstall,
 }) {
   const { locale, t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const routes = [
+    { route: "cardapio", label: t("menu") },
+    { route: "contato", label: t("contact") },
+    { route: "delivery", label: t("delivery") },
+  ];
+
   return (
     <header className="sticky top-0 z-30 bg-brand-cream/90 backdrop-blur border-b border-brand-ink/10 px-3 py-3 safe-top sm:px-4">
-      <Row justify="between" wrap className="gap-y-2">
+      <Row justify="between" wrap={false} className="mx-auto max-w-6xl gap-y-2">
         <Link href={pathForRoute(locale, "inicio")} aria-label={`${CONFIG.marca} — ${t("home")}`}>
           <Row gap={8}>
-            <span className="text-2xl">🍔</span>
+            <span aria-hidden="true" className="text-2xl">🍔</span>
             <Column gap={0}>
               <b className="leading-none text-lg font-extrabold tracking-tight">{CONFIG.marca}</b>
               <small className="hidden text-[10px] text-brand-ink/60 uppercase tracking-widest sm:block">
@@ -297,11 +319,7 @@ export function AppBar({
           </Row>
         </Link>
         <nav className="hidden items-center gap-6 md:flex" aria-label={t("primaryNavigation")}>
-          {[
-            { route: "cardapio", label: t("menu") },
-            { route: "contato", label: t("contact") },
-            { route: "delivery", label: t("delivery") },
-          ].map((item) => (
+          {routes.map((item) => (
             <Link
               key={item.route}
               href={pathForRoute(locale, item.route)}
@@ -312,7 +330,7 @@ export function AppBar({
             </Link>
           ))}
         </nav>
-        <Row gap={2} className="ml-auto shrink-0">
+        <div className="ml-auto hidden shrink-0 items-center gap-1 md:flex">
           <button
             type="button"
             onClick={onToggleLanguage}
@@ -379,9 +397,248 @@ export function AppBar({
           >
             ★
           </a>
-        </Row>
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-1 md:hidden">
+          <button
+            type="button"
+            onClick={onToggleLanguage}
+            aria-label={t("language")}
+            className="h-8 min-w-9 rounded-full bg-white px-2 text-xs font-bold shadow-soft"
+          >
+            {locale === "pt" ? "PT　⌄" : "EN　⌄"}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === "dark" ? t("themeLight") : t("themeDark")}
+            aria-pressed={theme === "dark"}
+            className="grid h-8 w-8 place-items-center rounded-full bg-white text-sm shadow-soft"
+          >
+            {theme === "dark" ? "☀️" : "🌙"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t("openMenu")}
+            aria-expanded={menuOpen}
+            className="grid h-9 w-9 place-items-center rounded-full bg-brand-pink text-xl font-bold text-white shadow-soft"
+          >
+            ☰
+          </button>
+        </div>
       </Row>
+      {menuOpen && typeof document !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-brand-pink text-white md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("primaryNavigation")}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setMenuOpen(false);
+          }}
+        >
+          <div className="flex min-h-20 items-center justify-between border-b border-white/15 px-5 py-4">
+            <Link
+              href={pathForRoute(locale, "inicio")}
+              onClick={() => setMenuOpen(false)}
+              className="text-2xl font-extrabold tracking-tight"
+            >
+              {CONFIG.marca}
+            </Link>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onToggleLanguage();
+                }}
+                aria-label={t("language")}
+                className="rounded-full bg-brand-pinkDark px-4 py-2 text-sm font-bold"
+              >
+                {locale === "pt" ? "PT　⌄" : "EN　⌄"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label={t("close")}
+                className="grid h-10 w-10 place-items-center text-3xl"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <nav
+            aria-label={t("primaryNavigation")}
+            className="flex flex-1 flex-col gap-5 px-5 py-10"
+          >
+            {routes.map((item) => (
+              <Link
+                key={item.route}
+                href={pathForRoute(locale, item.route)}
+                onClick={() => setMenuOpen(false)}
+                aria-current={activeRoute === item.route ? "page" : undefined}
+                className="flex items-center justify-between gap-4 text-[clamp(2rem,9vw,3.2rem)] font-black uppercase leading-none tracking-tight text-[#ffe28a]"
+              >
+                {item.label}
+                <span aria-hidden="true" className="text-3xl text-white">›</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="border-t border-white/15 px-5 py-5">
+            <div className="mb-5 flex items-center gap-4 border-b border-white/15 pb-5">
+              <span aria-hidden="true" className="text-xl">◎</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (locale !== "pt") onToggleLanguage();
+                  setMenuOpen(false);
+                }}
+                aria-pressed={locale === "pt"}
+                className={`text-sm font-semibold ${locale === "pt" ? "text-white" : "text-white/60"}`}
+              >
+                {t("languagePortuguese")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (locale !== "en") onToggleLanguage();
+                  setMenuOpen(false);
+                }}
+                aria-pressed={locale === "en"}
+                className={`text-sm font-semibold ${locale === "en" ? "text-white" : "text-white/60"}`}
+              >
+                {t("languageEnglish")}
+              </button>
+            </div>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="rounded-full bg-brand-pinkDark px-3 py-2 text-sm font-semibold"
+              >
+                {theme === "dark" ? `☀️ ${t("themeLight")}` : `🌙 ${t("themeDark")}`}
+              </button>
+              <button
+                type="button"
+                onClick={onOpenQr}
+                className="rounded-full bg-brand-pinkDark px-3 py-2 text-sm font-semibold"
+              >
+                ▦ {t("qrCodes")}
+              </button>
+              <button
+                type="button"
+                onClick={notificationsEnabled ? onDisableNotifications : onEnableNotifications}
+                className="rounded-full bg-brand-pinkDark px-3 py-2 text-sm font-semibold"
+              >
+                {notificationsEnabled ? "🔕" : "🔔"} {t("notifications")}
+              </button>
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={onInstall}
+                  className="rounded-full bg-brand-pinkDark px-3 py-2 text-sm font-semibold"
+                >
+                  ⬇ {t("installApp")}
+                </button>
+              )}
+            </div>
+            <a
+              href={CONFIG.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between border-t border-white/15 pt-5 text-base font-semibold"
+            >
+              <span>◎　{t("instagramLink")}</span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </div>
+        </div>,
+        document.body,
+      )}
     </header>
+  );
+}
+
+function IfoodMark() {
+  return (
+    <span aria-hidden="true" className="font-black italic tracking-tight text-[#EA1D2C]">
+      iFood
+    </span>
+  );
+}
+
+export function SiteFooter() {
+  const { locale, t } = useTranslation();
+  const whatsappMessage =
+    locale === "en" ? "Hi! I'd like to place an order 🍔" : "Olá! Quero fazer um pedido 🍔";
+
+  return (
+    <footer className="relative overflow-hidden bg-brand-pink text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-12 h-52 w-52 rounded-full border-[34px] border-white/5" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-8 h-64 w-64 rounded-full border-[44px] border-white/5" />
+      <div className="relative mx-auto max-w-6xl px-4 py-10 sm:py-14">
+        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
+              {CONFIG.marca}
+            </p>
+            <h2 className="mt-2 max-w-xl text-3xl font-extrabold leading-tight sm:text-4xl">
+              {t("footerTitle")}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75">
+              {t("footerDescription")}
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <a
+                href={`tel:${CONFIG.telefoneLink}`}
+                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-center font-bold text-brand-pink transition hover:-translate-y-0.5"
+              >
+                {t("callNow")}
+              </a>
+              <a
+                href={linkWhats(whatsappMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-center font-bold text-white transition hover:-translate-y-0.5"
+              >
+                <span aria-hidden="true">💬</span> {t("callToOrder")}
+              </a>
+              <a
+                href={CONFIG.ifood}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-center font-bold text-brand-ink transition hover:-translate-y-0.5"
+              >
+                <IfoodMark /> {t("ifoodMenu")}
+              </a>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 md:pb-1">
+            <a
+              href={CONFIG.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("instagramLink")}
+              className="grid h-12 w-12 place-items-center rounded-full border border-white/40 text-xl transition hover:bg-white/10"
+            >
+              ◎
+            </a>
+            <a
+              href={CONFIG.googleReviews}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("googleLink")}
+              className="grid h-12 w-12 place-items-center rounded-full border border-white/40 text-xl transition hover:bg-white/10"
+            >
+              ★
+            </a>
+          </div>
+        </div>
+        <div className="mt-8 border-t border-white/20 pt-5 text-xs text-white/70">
+          © {CONFIG.marca} · {CONFIG.endereco}
+        </div>
+      </div>
+    </footer>
   );
 }
 

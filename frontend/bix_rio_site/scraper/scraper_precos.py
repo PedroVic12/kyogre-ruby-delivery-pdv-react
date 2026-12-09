@@ -150,7 +150,16 @@ def fetch_menu(url, session=requests):
         headers=HEADERS,
         timeout=20,
     )
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as error:
+        if response.status_code == 403:
+            raise ValueError(
+                "O iFood negou o acesso automatizado (HTTP 403). "
+                "O scraper não contorna esse bloqueio; use uma integração oficial "
+                "ou uma planilha exportada pelo portal do parceiro."
+            ) from error
+        raise
     items = extract_items(response.json())
     if not items:
         raise ValueError("O iFood não retornou itens disponíveis com preço.")

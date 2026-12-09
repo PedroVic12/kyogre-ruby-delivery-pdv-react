@@ -18,6 +18,7 @@ import {
   CartBar,
   FabStack,
   Scaffold,
+  SiteFooter,
 } from "./components/UI.jsx";
 import { I18nProvider, useTranslation } from "./i18n/I18n.jsx";
 import ContatoPage from "./views/ContatoPage.jsx";
@@ -87,6 +88,7 @@ function AppContent({ toggleLanguage, theme, toggleTheme }) {
         />
       }
       footer={<BottomNav active={rota} />}
+      siteFooter={<SiteFooter />}
       overlay={
         <>
           <CartBar

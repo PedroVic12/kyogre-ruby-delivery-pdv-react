@@ -61,7 +61,10 @@ python -m pip install -r scraper/requirements.txt
    ```
 
    O scraper também aceita a URL curta do restaurante Bix Rio sem UUID e
-   continua exportando apenas `.xlsx`. Para executar o script diretamente:
+   continua exportando apenas `.xlsx`. O iFood pode negar acessos automatizados
+   com HTTP 403; nesse caso, o scraper informa que é necessário usar uma
+   integração oficial ou uma planilha exportada pelo portal do parceiro, sem
+   tentar contornar o bloqueio. Para executar o script diretamente:
 
    ```bash
    python scraper/scraper_precos.py \
@@ -105,6 +108,8 @@ python -m unittest test_scraper_precos.py
 As ofertas do carrossel inicial ficam em `src/data/promotions.json` e são
 mantidas manualmente pela equipe; o scraper não inventa descontos. O carrossel
 avança automaticamente e também permite navegar pelas setas e indicadores.
+Cada oferta pode informar `imagem` com uma foto HTTPS própria; quando omitida,
+o site usa a imagem disponível do produto relacionado.
 As rotas PT/EN são independentes e compartilháveis; o seletor de idioma mantém
 a página atual ao trocar de idioma. O botão de lua/sol alterna entre os temas
 claro e escuro, salvando a preferência no navegador. Produtos podem ter

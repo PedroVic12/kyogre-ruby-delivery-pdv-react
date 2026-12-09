@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { brl } from "../utils/formatters.js";
 import { localizedProduct, useTranslation } from "../i18n/I18n.jsx";
 
 const CATEGORY_ICONS = {
-  "Hambúrgueres": "🍔",
+  Hambúrgueres: "🍔",
   Porções: "🍟",
   Bebidas: "🥤",
   "Sucos & Vitaminas": "🍊",
-  "Açaí": "🫐",
+  Açaí: "🫐",
   Combos: "🍱",
 };
 
@@ -91,35 +91,72 @@ function MenuItemRow({ item, count, onAdd }) {
 export default function MenuPage({ repo, onAdd, cart }) {
   const { t } = useTranslation();
   const [busca, setBusca] = useState("");
-  const [categoria, setCategoria] = useState(null);
+  const [categoriaAtiva, setCategoriaAtiva] = useState(null);
   const [buscaAberta, setBuscaAberta] = useState(false);
-  const categoriasRef = useRef(null);
-  const categorias = repo.categorias();
-  const lista = useMemo(() => {
-    let itens = repo.pesquisar(busca);
-    if (categoria) itens = itens.filter((item) => item.categoria === categoria);
-    return itens;
-  }, [repo, busca, categoria]);
+  const sectionRefs = useRef(new Map());
+  const categorias = useMemo(() => repo.categorias(), [repo]);
+  const itensEncontrados = useMemo(() => repo.pesquisar(busca), [repo, busca]);
+  const secoes = useMemo(
+    () =>
+      categorias
+        .map((categoria) => ({
+          categoria,
+          itens: itensEncontrados.filter((item) => item.categoria === categoria),
+        }))
+        .filter((secao) => secao.itens.length > 0),
+    [categorias, itensEncontrados],
+  );
 
-  const tituloCategoria = busca.trim()
-    ? t("menuSearchResults")
-    : categoria
-      ? t(`categories.${categoria}`) === `categories.${categoria}`
-        ? categoria
-        : t(`categories.${categoria}`)
-      : t("menuAll");
-  const iconeCategoria = busca.trim()
-    ? "🔎"
-    : categoria
-      ? categoryIcon(categoria)
-      : "🍽️";
+  useEffect(() => {
+    if (!secoes.length) {
+      setCategoriaAtiva(null);
+      return;
+    }
+    if (!secoes.some((secao) => secao.categoria === categoriaAtiva)) {
+      setCategoriaAtiva(secoes[0].categoria);
+    }
+  }, [categoriaAtiva, secoes]);
 
-  const scrollCategories = (direction) => {
-    categoriasRef.current?.scrollBy({ left: direction * 220, behavior: "smooth" });
+  useEffect(() => {
+    if (!secoes.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top);
+        const activeSection = visibleSections[0]?.target.dataset.menuCategory;
+        if (activeSection) setCategoriaAtiva(activeSection);
+      },
+      { rootMargin: "-120px 0px -68% 0px", threshold: 0 },
+    );
+
+    secoes.forEach(({ categoria }) => {
+      const section = sectionRefs.current.get(categoria);
+      if (section) observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  }, [secoes]);
+
+  const scrollToCategory = (categoria) => {
+    const target = categoria ? sectionRefs.current.get(categoria) : null;
+    if (!target) return;
+
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+    target.scrollIntoView({ behavior, block: "start" });
+    setCategoriaAtiva(categoria);
+  };
+
+  const categoryLabel = (categoria) => {
+    const translated = t(`categories.${categoria}`);
+    return translated === `categories.${categoria}` ? categoria : translated;
   };
 
   return (
-    <div className="space-y-6">
+    <div id="menu-start" className="space-y-5">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-extrabold uppercase leading-none tracking-tight text-brand-pink sm:text-5xl">
@@ -130,125 +167,108 @@ export default function MenuPage({ repo, onAdd, cart }) {
         <p className="hidden pb-1 text-sm text-brand-ink/50 sm:block">{t("menuTagline")}</p>
       </div>
 
-      <div className="flex min-w-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setBuscaAberta((open) => !open)}
-          aria-label={buscaAberta ? t("closeSearch") : t("searchMenu")}
-          aria-expanded={buscaAberta}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-xl text-brand-ink/60 shadow-soft"
-        >
-          {buscaAberta ? "×" : "⌕"}
-        </button>
-        {buscaAberta && (
-          <input
-            type="search"
-            autoFocus
-            value={busca}
-            onChange={(event) => setBusca(event.target.value)}
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchMenu")}
-            className="w-36 shrink-0 rounded-full border border-brand-ink/10 bg-white px-3 py-2 text-sm outline-none focus:ring-4 focus:ring-brand-pink/20 sm:w-56"
-          />
-        )}
-        <div
-          ref={categoriasRef}
-          className="scroll-x flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto"
-          aria-label={t("menuCategories")}
-        >
+      <div className="sticky top-12 z-20 -mx-4 border-y border-brand-ink/5 bg-brand-cream/95 px-4 py-2 backdrop-blur md:top-16">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            onClick={() => setCategoria(null)}
-            aria-pressed={categoria === null}
-            className={`snap-start whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-bold transition sm:text-sm ${categoria === null ? "bg-brand-pink text-white shadow-soft" : "bg-white text-brand-ink/55 hover:text-brand-ink"}`}
+            onClick={() => setBuscaAberta((open) => !open)}
+            aria-label={buscaAberta ? t("closeSearch") : t("searchMenu")}
+            aria-expanded={buscaAberta}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-xl text-brand-ink/60 shadow-soft"
           >
-            {t("all")}
+            {buscaAberta ? "×" : "⌕"}
           </button>
-          {categorias.map((itemCategoria) => {
-            const label =
-              t(`categories.${itemCategoria}`) === `categories.${itemCategoria}`
-                ? itemCategoria
-                : t(`categories.${itemCategoria}`);
-            return (
+          {buscaAberta && (
+            <input
+              type="search"
+              autoFocus
+              value={busca}
+              onChange={(event) => setBusca(event.target.value)}
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchMenu")}
+              className="w-36 shrink-0 rounded-full border border-brand-ink/10 bg-white px-3 py-2 text-sm outline-none focus:ring-4 focus:ring-brand-pink/20 sm:w-56"
+            />
+          )}
+          <nav
+            aria-label={t("menuCategories")}
+            className="scroll-x flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto"
+          >
+            {secoes.map(({ categoria }) => (
               <button
-                key={itemCategoria}
+                key={categoria}
                 type="button"
-                onClick={() => setCategoria(itemCategoria)}
-                aria-pressed={categoria === itemCategoria}
-                className={`snap-start whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-bold transition sm:text-sm ${categoria === itemCategoria ? "bg-brand-pink text-white shadow-soft" : "bg-white text-brand-ink/55 hover:text-brand-ink"}`}
+                onClick={() => scrollToCategory(categoria)}
+                aria-current={categoriaAtiva === categoria ? "location" : undefined}
+                className={`snap-start whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
+                  categoriaAtiva === categoria
+                    ? "bg-brand-pink text-white shadow-soft"
+                    : "bg-white text-brand-ink/55 hover:text-brand-ink"
+                }`}
               >
-                {label}
+                {categoryLabel(categoria)}
               </button>
-            );
-          })}
-        </div>
-        <div className="hidden shrink-0 gap-1 sm:flex">
-          <button
-            type="button"
-            onClick={() => scrollCategories(-1)}
-            aria-label={t("previousCategories")}
-            className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand-pink shadow-soft"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollCategories(1)}
-            aria-label={t("nextCategories")}
-            className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand-pink shadow-soft"
-          >
-            ›
-          </button>
+            ))}
+          </nav>
         </div>
       </div>
 
-      <section className="grid min-w-0 gap-4 lg:grid-cols-[minmax(230px,0.8fr)_minmax(0,1.8fr)]">
-        <aside className="relative min-h-48 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-violet to-brand-pink p-5 text-white shadow-soft sm:min-h-56 sm:p-6 lg:min-h-[430px]">
-          <div
-            aria-hidden="true"
-            className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[24px] border-white/10"
-          />
-          <div className="relative flex h-full flex-col justify-between gap-5">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/70">
-              {t("menuCategoryLabel")}
-            </p>
-            <span className="text-6xl sm:text-7xl" aria-hidden="true">
-              {iconeCategoria}
-            </span>
-            <div>
-              <h2 className="break-words text-2xl font-extrabold leading-tight sm:text-3xl">
-                {tituloCategoria}
-              </h2>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/80">
-                {t("menuCategorySubtitle")}
-              </p>
-            </div>
-            <p className="text-xs font-semibold text-white/75">
-              {lista.length} {t("itemsCount")}
-            </p>
-          </div>
-        </aside>
-
-        <div className="min-w-0 overflow-hidden rounded-3xl bg-white shadow-soft">
-          {lista.length ? (
-            <ul className="divide-y divide-brand-ink/10">
-              {lista.map((item) => (
-                <MenuItemRow
-                  key={item.id}
-                  item={item}
-                  count={cart[item.id] || 0}
-                  onAdd={onAdd}
+      {secoes.length ? (
+        <div className="space-y-8">
+          {secoes.map(({ categoria, itens }) => (
+            <section
+              key={categoria}
+              ref={(node) => {
+                if (node) sectionRefs.current.set(categoria, node);
+                else sectionRefs.current.delete(categoria);
+              }}
+              data-menu-category={categoria}
+              aria-labelledby={`category-${encodeURIComponent(categoria)}`}
+              className="scroll-mt-28"
+            >
+              <div className="relative mb-3 flex min-h-28 items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-brand-pink to-brand-violet px-5 py-5 text-white sm:min-h-36 sm:px-7">
+                <div className="relative z-10 min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">
+                    {t("menuCategoryLabel")}
+                  </p>
+                  <h2
+                    id={`category-${encodeURIComponent(categoria)}`}
+                    className="mt-1 break-words text-2xl font-extrabold sm:text-3xl"
+                  >
+                    {categoryLabel(categoria)}
+                  </h2>
+                  <p className="mt-1 text-xs text-white/80">
+                    {itens.length} {t("itemsCount")}
+                  </p>
+                </div>
+                <span aria-hidden="true" className="shrink-0 text-6xl sm:text-7xl">
+                  {categoryIcon(categoria)}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full border-[24px] border-white/10"
                 />
-              ))}
-            </ul>
-          ) : (
-            <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center text-brand-ink/55">
-              <span className="text-4xl" aria-hidden="true">🔎</span>
-              <p>{t("noItems")}</p>
-            </div>
-          )}
+              </div>
+              <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
+                <ul className="divide-y divide-brand-ink/10">
+                  {itens.map((item) => (
+                    <MenuItemRow
+                      key={item.id}
+                      item={item}
+                      count={cart[item.id] || 0}
+                      onAdd={onAdd}
+                    />
+                  ))}
+                </ul>
+              </div>
+            </section>
+          ))}
         </div>
-      </section>
+      ) : (
+        <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl bg-white p-6 text-center text-brand-ink/55 shadow-soft">
+          <span className="text-4xl" aria-hidden="true">🔎</span>
+          <p>{t("noItems")}</p>
+        </div>
+      )}
     </div>
   );
 }

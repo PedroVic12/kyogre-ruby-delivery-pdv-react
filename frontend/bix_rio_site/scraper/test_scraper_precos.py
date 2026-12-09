@@ -1,10 +1,18 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 import pandas as pd
+import requests
 
-from scraper_precos import extract_items, parse_price, restaurant_id_from_url, save_menu_excel
+from scraper_precos import (
+    extract_items,
+    fetch_menu,
+    parse_price,
+    restaurant_id_from_url,
+    save_menu_excel,
+)
 from cli import read_menu_excel
 
 
@@ -56,6 +64,23 @@ class ScraperFormatTests(unittest.TestCase):
             restaurant_id_from_url(
                 "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/another-restaurant/"
             )
+
+    def test_ifood_forbidden_response_explains_authorized_alternatives(self):
+        response = Mock(status_code=403)
+        response.raise_for_status.side_effect = requests.HTTPError(
+            "403 Client Error", response=response
+        )
+        session = Mock()
+        session.get.return_value = response
+
+        with self.assertRaisesRegex(ValueError, "HTTP 403.*integração oficial"):
+            fetch_menu(
+                "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/"
+                "bix-rio---santa-clara-copacabana/",
+                session=session,
+            )
+
+        session.get.assert_called_once()
 
     def test_excel_export_rejects_json_filename(self):
         with tempfile.TemporaryDirectory() as directory:
