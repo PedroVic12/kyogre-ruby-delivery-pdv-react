@@ -1,6 +1,11 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from scraper_precos import extract_items, parse_price, restaurant_id_from_url
+import pandas as pd
+
+from scraper_precos import extract_items, parse_price, restaurant_id_from_url, save_menu_excel
+from cli import read_menu_excel
 
 
 class ScraperFormatTests(unittest.TestCase):
@@ -36,6 +41,34 @@ class ScraperFormatTests(unittest.TestCase):
             ),
             "6b962527-6e4d-49d0-8f69-0519aec47ae5",
         )
+
+    def test_excel_can_be_reviewed_and_read_for_publication(self):
+        source_items = extract_items(
+            {
+                "categories": [
+                    {
+                        "name": "Bebidas",
+                        "items": [
+                            {"name": "Suco natural", "price": 1290, "available": True},
+                        ],
+                    }
+                ]
+            }
+        )
+        source_items[0]["tags"] = ["mais pedido"]
+        source_items[0]["destaque"] = True
+
+        with tempfile.TemporaryDirectory() as directory:
+            workbook = save_menu_excel(source_items, Path(directory) / "menu.xlsx")
+            editable_data = pd.read_excel(workbook, sheet_name="Cardapio")
+            editable_data.loc[0, "descricao"] = "Descrição revisada"
+            editable_data.to_excel(workbook, sheet_name="Cardapio", index=False)
+            published_items = read_menu_excel(workbook)
+
+        self.assertEqual(published_items[0]["preco"], 12.9)
+        self.assertEqual(published_items[0]["descricao"], "Descrição revisada")
+        self.assertEqual(published_items[0]["tags"], ["mais pedido"])
+        self.assertTrue(published_items[0]["destaque"])
 
 
 if __name__ == "__main__":

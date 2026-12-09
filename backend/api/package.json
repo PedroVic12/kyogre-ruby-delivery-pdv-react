@@ -10,6 +10,6 @@
   },
   "scripts": {
     "start": "node api.js",
-    "start:push": "node push_server.js"
+    "start:site": "node site_server.js"
   }
 }

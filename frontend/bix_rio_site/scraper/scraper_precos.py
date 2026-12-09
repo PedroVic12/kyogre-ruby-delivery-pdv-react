@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Exporta o cardápio público do iFood da Bix Rio para public/menu.json."""
+"""Coleta o cardápio público do iFood e exporta uma planilha editável."""
 
 import argparse
-import json
 import re
 import unicodedata
-from datetime import datetime
 from pathlib import Path
 
+import pandas as pd
 import requests
 
 RESTAURANT_URL = (
@@ -20,11 +19,29 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; BixRioMenuUpdater/1.0)",
     "Referer": RESTAURANT_URL,
 }
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "public" / "menu.json"
+COLUMNS = [
+    "id",
+    "nome",
+    "descricao",
+    "preco",
+    "categoria",
+    "unidade",
+    "tags",
+    "destaque",
+    "disponivel",
+    "imagem",
+    "nome_en",
+    "descricao_en",
+]
+DEFAULT_OUTPUT = Path(__file__).resolve().parent / "output" / "cardapio_bixrio.xlsx"
 
 
 def restaurant_id_from_url(url):
-    match = re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", url, re.I)
+    match = re.search(
+        r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        url,
+        re.I,
+    )
     if not match:
         raise ValueError("A URL informada não contém o ID do restaurante iFood.")
     return match.group(1)
@@ -48,7 +65,12 @@ def slug(value):
 
 
 def extract_items(payload):
-    categories = payload.get("categories") or payload.get("data", {}).get("categories") or []
+    if not isinstance(payload, dict):
+        raise ValueError("Formato de cardápio inesperado: resposta não é um objeto JSON.")
+    nested_data = payload.get("data")
+    if not isinstance(nested_data, dict):
+        nested_data = {}
+    categories = payload.get("categories") or nested_data.get("categories") or []
     if not isinstance(categories, list):
         raise ValueError("Formato de cardápio inesperado: categorias ausentes.")
 
@@ -90,6 +112,8 @@ def extract_items(payload):
                     "destaque": False,
                     "disponivel": True,
                     "imagem": image.get("url", "") if isinstance(image, dict) else "",
+                    "nome_en": "",
+                    "descricao_en": "",
                 }
             )
     return items
@@ -109,32 +133,39 @@ def fetch_menu(url, session=requests):
     return items
 
 
-def save_menu(items, destination):
+def save_menu_excel(items, destination):
+    if not items:
+        raise ValueError("A planilha não foi criada porque nenhum item foi encontrado.")
+    destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "fonte": "iFood · Bix Rio",
-        "atualizado_em": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "itens": items,
-    }
-    destination.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
+    frame = pd.DataFrame(items).reindex(columns=COLUMNS)
+    frame["tags"] = frame["tags"].apply(
+        lambda value: ", ".join(value) if isinstance(value, list) else value
     )
+    with pd.ExcelWriter(destination, engine="openpyxl") as writer:
+        frame.to_excel(writer, sheet_name="Cardapio", index=False)
+        worksheet = writer.sheets["Cardapio"]
+        worksheet.freeze_panes = "A2"
+        worksheet.auto_filter.ref = worksheet.dimensions
+        for column_cells in worksheet.columns:
+            width = max(len(str(cell.value or "")) for cell in column_cells)
+            worksheet.column_dimensions[column_cells[0].column_letter].width = min(width + 2, 60)
+    return destination
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Atualiza public/menu.json com o cardápio da Bix Rio.")
+    parser = argparse.ArgumentParser(description="Gera um Excel editável do cardápio da Bix Rio.")
     parser.add_argument("--url", default=RESTAURANT_URL, help="URL pública do restaurante no iFood")
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT, help="Arquivo JSON de destino")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT, help="Arquivo .xlsx de destino")
     args = parser.parse_args()
 
     try:
         items = fetch_menu(args.url)
-        save_menu(items, args.out)
-    except (requests.RequestException, ValueError, json.JSONDecodeError) as error:
-        parser.exit(1, f"Erro ao atualizar o cardápio: {error}\n")
+        output = save_menu_excel(items, args.out)
+    except (requests.RequestException, ValueError) as error:
+        parser.exit(1, f"Erro ao gerar o Excel do cardápio: {error}\n")
 
-    print(f"Atualizados {len(items)} itens em {args.out}")
+    print(f"Exportados {len(items)} itens para {output}")
 
 
 if __name__ == "__main__":
