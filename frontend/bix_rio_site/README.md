@@ -46,6 +46,72 @@ imagem social 1200×630 são gerados pelo Next.
 Atualize o endereço, telefone e perfis oficiais em `src/config/site.js` antes
 da publicação.
 
+### Checklist para indexação e SEO local
+
+SEO ajuda o Google a entender as páginas, mas não garante posição ou prazo de
+indexação. Faça estes passos após publicar o domínio definitivo:
+
+1. Configure `NEXT_PUBLIC_SITE_URL` com a URL HTTPS canônica e
+   `SITE_API_ORIGIN` com a API de produção. Confira se as páginas de produção
+   não recebem `noindex`; os previews do Vercel são intencionalmente `noindex`.
+2. Adicione e verifique o domínio no [Google Search Console][search-console].
+   A verificação pode ser feita por DNS; se preferir a meta tag, defina
+   `GOOGLE_SITE_VERIFICATION` no Vercel. O Next inclui esse valor no metadata
+   do layout.
+3. Envie `https://SEU_DOMINIO/sitemap.xml` em **Search Console → Sitemaps**.
+   Use **Inspeção de URL** para testar `/pt`, `/pt/cardapio`, `/en` e `/en/menu`;
+   solicite indexação somente depois de confirmar que a página está publicada,
+   acessível e sem `noindex`. Acompanhe cobertura, consultas e Core Web Vitals.
+4. Mantenha títulos e descrições exclusivos, úteis e escritos no idioma de cada
+   rota. O Next já gera metadados localizados, canonical, `hreflang`, sitemap,
+   robots, Open Graph e JSON-LD `Restaurant`; revise esses valores em
+   `src/config/seo.js`, `src/config/routes.js` e
+   `src/app/[locale]/layout.jsx` sempre que mudar o conteúdo ou domínio.
+5. Confira nome, endereço, telefone, horário, cardápio e links sociais em
+   `src/config/site.js` e no Google Business Profile. Os dados devem ser reais e
+   consistentes. Use fotos próprias nítidas, tamanho adequado, texto alternativo
+   descritivo e arquivos otimizados; não use imagens de outros restaurantes.
+6. Valide o JSON-LD com o [Rich Results Test][rich-results] e confira a renderização
+   com a inspeção de URL. Depois de alterações importantes, aguarde o novo
+   rastreamento; resultados não são imediatos.
+
+#### Google Business Profile e avaliações
+
+O Google Business Profile e as avaliações são gerenciados no próprio Google;
+Next.js não publica avaliações nem aumenta notas automaticamente. Para ligar os
+botões e os QR Codes do site ao formulário correto:
+
+1. Verifique o perfil oficial da Bix Rio e mantenha horário, endereço, categoria
+   e telefone atualizados.
+2. No perfil, escolha **Ler avaliações → Receber mais avaliações** e copie o
+   link oficial de avaliação. Substitua `googleReviews` em
+   `src/config/site.js` por esse link. O cabeçalho, rodapé, página de contato e
+   QR de avaliações usam essa mesma configuração.
+3. Compartilhe o link ou QR após uma experiência real de compra. Peça avaliações
+   de forma neutra para todos os clientes; não ofereça descontos/brindes, não
+   filtre os pedidos apenas para clientes satisfeitos e não compre ou publique
+   avaliações falsas.
+4. Responda com educação e sem expor dados privados. Use a página de avaliações
+   do Business Profile para acompanhar e responder.
+
+Não adicione `Review`/`AggregateRating` com a nota do próprio perfil esperando
+estrelas nos resultados: o Google não exibe review snippets para avaliações
+self-serving de `LocalBusiness`/`Organization`. Nunca invente avaliações ou
+notas estruturadas.
+
+Links oficiais: [SEO Starter Guide][seo-guide], [sitemaps][sitemaps],
+[LocalBusiness structured data][local-business],
+[política e boas práticas de avaliações][review-guidance] e
+[criar link/QR de avaliação][review-link].
+
+[search-console]: https://search.google.com/search-console
+[seo-guide]: https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+[sitemaps]: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+[local-business]: https://developers.google.com/search/docs/appearance/structured-data/local-business
+[rich-results]: https://search.google.com/test/rich-results
+[review-guidance]: https://support.google.com/business/answer/3474122
+[review-link]: https://support.google.com/business/answer/16816815
+
 ## Fluxo do cardápio: iFood → Excel → revisão → SQLite
 
 Instale as dependências Python uma vez:
@@ -60,15 +126,20 @@ python -m pip install -r scraper/requirements.txt
    python scraper/cli.py scrape
    ```
 
-   O scraper também aceita a URL curta do restaurante Bix Rio sem UUID e
-   continua exportando apenas `.xlsx`. O iFood pode negar acessos automatizados
+   O scraper aceita a URL curta do restaurante Bix Rio ou a URL completa com
+   UUID e continua exportando apenas `.xlsx`. A constante `BIG_BI_URL` é uma
+   referência visual e não é uma fonte de dados do scraper: o parser atual é
+   específico para o iFood e não importa cardápios de outros restaurantes.
+   O iFood pode negar acessos automatizados
    com HTTP 403; nesse caso, o scraper informa que é necessário usar uma
    integração oficial ou uma planilha exportada pelo portal do parceiro, sem
-   tentar contornar o bloqueio. Para executar o script diretamente:
+   tentar contornar o bloqueio. A URL da página do restaurante não é uma API
+   JSON pública documentada; a resposta precisa ser autorizada e compatível com
+   o formato esperado pelo parser. Para executar o script diretamente:
 
    ```bash
    python scraper/scraper_precos.py \
-     --url https://www.ifood.com.br/delivery/rio-de-janeiro-rj/bix-rio---santa-clara-copacabana/ \
+     --url https://www.ifood.com.br/delivery/rio-de-janeiro-rj/bix-rio---santa-clara-copacabana/6b962527-6e4d-49d0-8f69-0519aec47ae5 \
      --out scraper/output/cardapio_bixrio.xlsx
    ```
 
@@ -159,6 +230,19 @@ notificações programadas são definidas em
 cron/Agendador de Tarefas. O SQLite de estado evita reenvio no mesmo dia.
 Notificações push exigem HTTPS em produção e os valores secretos permanecem
 somente no servidor.
+
+## Ícones do restaurante
+
+`public/bix_rio_icon.jpeg` é 225×225 e funciona para o logotipo pequeno do
+cabeçalho e favicon. Não foi ampliado artificialmente: para uma identidade
+mais nítida em telas de alta densidade e no ícone instalado da PWA, substitua-o
+por um SVG vetorial ou PNG quadrado de pelo menos 512×512, idealmente com fundo
+transparente e margem segura. O manifesto mantém também os ícones PWA de 192 e
+512 pixels existentes.
+
+`public/bix_rio_icon_ifood.ico` contém dados AVIF de 150×150, apesar da extensão
+`.ico`; não o use como favicon `.ico` sem exportá-lo para o formato/extensão
+corretos. O site não depende desse arquivo.
 
 ## Build
 

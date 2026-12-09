@@ -7,6 +7,10 @@ import pandas as pd
 import requests
 
 from scraper_precos import (
+    BIG_BI_URL,
+    HEADERS,
+    MENU_ENDPOINT,
+    RESTAURANT_URL,
     extract_items,
     fetch_menu,
     parse_price,
@@ -49,6 +53,42 @@ class ScraperFormatTests(unittest.TestCase):
             ),
             "6b962527-6e4d-49d0-8f69-0519aec47ae5",
         )
+
+    def test_bigbi_reference_is_not_a_supported_ifood_scraper_input(self):
+        with self.assertRaisesRegex(ValueError, "iFood"):
+            restaurant_id_from_url(BIG_BI_URL)
+
+    def test_fetch_menu_uses_configured_full_ifood_url(self):
+        response = Mock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = {
+            "categories": [
+                {
+                    "name": "Bebidas",
+                    "items": [{"name": "Suco", "price": 1000, "available": True}],
+                }
+            ]
+        }
+        session = Mock()
+        session.get.return_value = response
+
+        items = fetch_menu(RESTAURANT_URL, session=session)
+
+        session.get.assert_called_once_with(MENU_ENDPOINT, headers=HEADERS, timeout=20)
+        self.assertEqual(items[0]["nome"], "Suco")
+        self.assertEqual(MENU_ENDPOINT, RESTAURANT_URL)
+
+    def test_fetch_menu_rejects_another_ifood_restaurant_before_request(self):
+        session = Mock()
+        other_url = (
+            "https://www.ifood.com.br/delivery/rio/outro/"
+            "0b962527-6e4d-49d0-8f69-0519aec47ae5"
+        )
+
+        with self.assertRaisesRegex(ValueError, "não corresponde"):
+            fetch_menu(other_url, session=session)
+
+        session.get.assert_not_called()
 
     def test_short_bix_rio_url_resolves_to_configured_restaurant(self):
         self.assertEqual(

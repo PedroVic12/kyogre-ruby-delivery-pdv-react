@@ -309,7 +309,13 @@ export function AppBar({
       <Row justify="between" wrap={false} className="mx-auto max-w-6xl gap-y-2">
         <Link href={pathForRoute(locale, "inicio")} aria-label={`${CONFIG.marca} — ${t("home")}`}>
           <Row gap={8}>
-            <span aria-hidden="true" className="text-2xl">🍔</span>
+            <img
+              src="/bix_rio_icon.jpeg"
+              alt=""
+              width="36"
+              height="36"
+              className="h-9 w-9 rounded-full object-cover"
+            />
             <Column gap={0}>
               <b className="leading-none text-lg font-extrabold tracking-tight">{CONFIG.marca}</b>
               <small className="hidden text-[10px] text-brand-ink/60 uppercase tracking-widest sm:block">
@@ -510,20 +516,35 @@ export function AppBar({
                 {t("languageEnglish")}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenQr();
+              }}
+              aria-label={t("qrStaffAction")}
+              className="mb-5 flex w-full items-center gap-4 rounded-2xl bg-[#ffe28a] p-4 text-left text-brand-ink shadow-soft transition hover:brightness-95"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-2xl text-brand-pink">
+                ▦
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-extrabold">{t("qrStaffAction")}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-brand-ink/70">
+                  {t("qrDescription")}
+                </span>
+              </span>
+              <span aria-hidden="true" className="text-2xl">›</span>
+            </button>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={onToggleTheme}
+                aria-label={theme === "dark" ? t("themeLight") : t("themeDark")}
+                aria-pressed={theme === "dark"}
                 className="rounded-full bg-brand-pinkDark px-3 py-2 text-sm font-semibold"
               >
                 {theme === "dark" ? `☀️ ${t("themeLight")}` : `🌙 ${t("themeDark")}`}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenQr}
-                className="rounded-full bg-brand-pinkDark px-3 py-2 text-sm font-semibold"
-              >
-                ▦ {t("qrCodes")}
               </button>
               <button
                 type="button"
@@ -614,6 +635,14 @@ export function SiteFooter() {
             </div>
           </div>
           <div className="flex items-center gap-3 md:pb-1">
+            <a
+              href={CONFIG.googleReviews}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-white/40 px-4 py-3 text-sm font-semibold transition hover:bg-white/10"
+            >
+              ★ {t("leaveReview")}
+            </a>
             <a
               href={CONFIG.instagram}
               target="_blank"

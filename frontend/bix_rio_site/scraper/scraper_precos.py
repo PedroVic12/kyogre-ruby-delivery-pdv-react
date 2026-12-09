@@ -18,8 +18,7 @@ RESTAURANT_URL = (
     "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/"
     f"{RESTAURANT_SLUG}/{RESTAURANT_ID}"
 )
-MENU_ENDPOINT = f"https://www.ifood.com.br/delivery/rio-de-janeiro-rj/{RESTAURANT_SLUG}/{RESTAURANT_ID}"
-
+MENU_ENDPOINT = RESTAURANT_URL
 
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
@@ -149,8 +148,11 @@ def validate_excel_destination(destination):
 
 def fetch_menu(url, session=requests):
     restaurant_id = restaurant_id_from_url(url)
+    if restaurant_id != RESTAURANT_ID:
+        raise ValueError("A URL informada não corresponde ao restaurante Bix Rio configurado.")
+
     response = session.get(
-        MENU_ENDPOINT.format(restaurant_id=restaurant_id),
+        MENU_ENDPOINT,
         headers=HEADERS,
         timeout=20,
     )

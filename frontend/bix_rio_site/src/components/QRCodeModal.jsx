@@ -44,7 +44,7 @@ export default function QRCodeModal({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
       role="presentation"
     >

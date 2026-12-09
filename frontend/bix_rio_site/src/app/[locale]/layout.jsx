@@ -22,7 +22,7 @@ const restaurantSchema = {
   description: "Hamburgueria e lanchonete artesanal aberta 24 horas em Copacabana.",
   url: siteUrl || undefined,
   image: siteUrl ? `${siteUrl}/opengraph-image` : undefined,
-  logo: siteUrl ? `${siteUrl}/pwa-icon.svg` : undefined,
+  logo: siteUrl ? `${siteUrl}/bix_rio_icon.jpeg` : undefined,
   telephone: `+${CONFIG.telefoneLink.replace(/\D/g, "")}`,
   priceRange: "$$",
   servesCuisine: ["Hambúrgueres", "Lanches", "Porções", "Sucos", "Açaí"],
@@ -77,6 +77,9 @@ export const metadata = {
       follow: shouldIndex,
       "max-image-preview": "large",
     },
+    verification: process.env.GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+      : undefined,
   },
   openGraph: {
     title: SITE_TITLE,
@@ -101,7 +104,10 @@ export const metadata = {
     images: ["/opengraph-image"],
   },
   icons: {
-    icon: "/pwa-icon.svg",
+    icon: [
+      { url: "/bix_rio_icon.jpeg", type: "image/jpeg", sizes: "225x225" },
+      { url: "/pwa-icon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
     apple: "/pwa-192.png",
   },
   manifest: "/manifest.webmanifest",

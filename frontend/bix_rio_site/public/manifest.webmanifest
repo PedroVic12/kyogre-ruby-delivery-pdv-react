@@ -10,6 +10,12 @@
   "theme_color": "#ff2e88",
   "icons": [
     {
+      "src": "/bix_rio_icon.jpeg",
+      "sizes": "225x225",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
       "src": "/pwa-192.png",
       "sizes": "192x192",
       "type": "image/png",
