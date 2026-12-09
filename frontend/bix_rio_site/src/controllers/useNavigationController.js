@@ -1,5 +1,5 @@
 import { usePathname, useRouter } from "next/navigation";
-import { APP_ROUTES, routeFromPath } from "../config/routes.js";
+import { pathForRoute, routeFromPath } from "../config/routes.js";
 import { linkWhats } from "../utils/formatters.js";
 
 export function useNavigationController(locale) {
@@ -16,7 +16,7 @@ export function useNavigationController(locale) {
       return;
     }
 
-    router.push(APP_ROUTES[destino] || APP_ROUTES.inicio);
+    router.push(pathForRoute(locale, destino));
   };
 
   return { rota, navegar };

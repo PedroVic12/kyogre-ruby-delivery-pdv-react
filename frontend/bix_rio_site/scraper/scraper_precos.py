@@ -5,15 +5,18 @@ import argparse
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pandas as pd
 import requests
 
+RESTAURANT_ID = "6b962527-6e4d-49d0-8f69-0519aec47ae5"
+RESTAURANT_SLUG = "bix-rio---santa-clara-copacabana"
 RESTAURANT_URL = (
     "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/"
-    "bix-rio---santa-clara-copacabana/6b962527-6e4d-49d0-8f69-0519aec47ae5"
+    f"{RESTAURANT_SLUG}/{RESTAURANT_ID}"
 )
-MENU_ENDPOINT = "https://www.ifood.com.br/api/v1/restaurant/{restaurant_id}/menu"
+MENU_ENDPOINT = f"https://www.ifood.com.br/delivery/rio-de-janeiro-rj/{RESTAURANT_SLUG}"
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "User-Agent": "Mozilla/5.0 (compatible; BixRioMenuUpdater/1.0)",
@@ -37,14 +40,28 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parent / "output" / "cardapio_bixrio.x
 
 
 def restaurant_id_from_url(url):
+    parsed_url = urlsplit(str(url))
+    if parsed_url.scheme not in {"http", "https"} or parsed_url.hostname not in {
+        "ifood.com.br",
+        "www.ifood.com.br",
+    }:
+        raise ValueError("Informe uma URL HTTP(S) do restaurante no iFood.")
+
     match = re.search(
         r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
-        url,
+        parsed_url.path,
         re.I,
     )
-    if not match:
-        raise ValueError("A URL informada não contém o ID do restaurante iFood.")
-    return match.group(1)
+    if match:
+        return match.group(1)
+
+    if parsed_url.path.rstrip("/").endswith(f"/{RESTAURANT_SLUG}"):
+        return RESTAURANT_ID
+
+    raise ValueError(
+        "A URL curta não identifica um restaurante conhecido. "
+        "Use a URL completa do iFood com o UUID do restaurante."
+    )
 
 
 def parse_price(value):
@@ -119,6 +136,13 @@ def extract_items(payload):
     return items
 
 
+def validate_excel_destination(destination):
+    destination = Path(destination)
+    if destination.suffix.lower() != ".xlsx":
+        raise ValueError("O arquivo de saída deve terminar em .xlsx; o cardápio não é salvo em JSON.")
+    return destination
+
+
 def fetch_menu(url, session=requests):
     restaurant_id = restaurant_id_from_url(url)
     response = session.get(
@@ -136,7 +160,7 @@ def fetch_menu(url, session=requests):
 def save_menu_excel(items, destination):
     if not items:
         raise ValueError("A planilha não foi criada porque nenhum item foi encontrado.")
-    destination = Path(destination)
+    destination = validate_excel_destination(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     frame = pd.DataFrame(items).reindex(columns=COLUMNS)
     frame["tags"] = frame["tags"].apply(
@@ -160,8 +184,9 @@ def main():
     args = parser.parse_args()
 
     try:
+        output = validate_excel_destination(args.out)
         items = fetch_menu(args.url)
-        output = save_menu_excel(items, args.out)
+        output = save_menu_excel(items, output)
     except (requests.RequestException, ValueError) as error:
         parser.exit(1, f"Erro ao gerar o Excel do cardápio: {error}\n")
 

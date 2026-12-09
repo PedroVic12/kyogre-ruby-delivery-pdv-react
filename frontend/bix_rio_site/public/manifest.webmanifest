@@ -3,7 +3,7 @@
   "name": "Bix Rio · Cardápio e pedidos",
   "short_name": "Bix Rio",
   "description": "Cardápio, ofertas e pedidos da Bix Rio.",
-  "start_url": "/",
+  "start_url": "/pt",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fff8f1",

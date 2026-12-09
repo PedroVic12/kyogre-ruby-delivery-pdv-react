@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
-
-const STORAGE_KEY = "bix-rio-language";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { localeFromPath, pathForRoute, routeFromPath } from "../config/routes.js";
 
 export function useLanguageController() {
-  const [locale, setLocale] = useState("pt");
-
-  useEffect(() => {
-    setLocale(window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "pt");
-  }, []);
+  const pathname = usePathname() || "/pt";
+  const router = useRouter();
+  const locale = localeFromPath(pathname);
 
   useEffect(() => {
     document.documentElement.lang = locale === "en" ? "en" : "pt-BR";
@@ -15,8 +13,8 @@ export function useLanguageController() {
 
   const toggleLanguage = () => {
     const nextLocale = locale === "pt" ? "en" : "pt";
-    window.localStorage.setItem(STORAGE_KEY, nextLocale);
-    setLocale(nextLocale);
+    const currentRoute = routeFromPath(pathname);
+    router.push(pathForRoute(nextLocale, currentRoute === "notFound" ? "inicio" : currentRoute));
   };
 
   return { locale, toggleLanguage };

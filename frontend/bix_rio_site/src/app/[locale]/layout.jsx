@@ -1,12 +1,18 @@
-import App from "../App.jsx";
-import { CONFIG } from "../config/site.js";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_TITLE } from "../config/seo.js";
-import ServiceWorkerRegistration from "../components/ServiceWorkerRegistration.jsx";
-import "../index.css";
+import { notFound } from "next/navigation";
+import App from "../../App.jsx";
+import { CONFIG } from "../../config/site.js";
+import { getSiteUrl, SITE_DESCRIPTION, SITE_TITLE } from "../../config/seo.js";
+import { isLocale, LOCALES, pathForRoute } from "../../config/routes.js";
+import ServiceWorkerRegistration from "../../components/ServiceWorkerRegistration.jsx";
+import "../../index.css";
 
 const siteUrl = getSiteUrl();
 const isPreview = process.env.VERCEL_ENV === "preview";
 const shouldIndex = Boolean(siteUrl) && !isPreview;
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
 
 const restaurantSchema = {
   "@context": "https://schema.org",
@@ -45,7 +51,7 @@ const restaurantSchema = {
     },
   ],
   sameAs: [CONFIG.instagram],
-  hasMenu: siteUrl ? `${siteUrl}/cardapio` : undefined,
+  hasMenu: siteUrl ? `${siteUrl}${pathForRoute("pt", "cardapio")}` : undefined,
 };
 
 export const metadata = {
@@ -108,9 +114,12 @@ export const viewport = {
   themeColor: "#FF2E88",
 };
 
-export default function RootLayout({ children }) {
+export default async function LocaleRootLayout({ children, params }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang={locale === "en" ? "en" : "pt-BR"} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

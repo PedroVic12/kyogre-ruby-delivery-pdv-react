@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CONFIG } from "../config/site.js";
-import { APP_ROUTES } from "../config/routes.js";
+import { pathForRoute } from "../config/routes.js";
 import { brl } from "../utils/formatters.js";
 import { localizedProduct, useTranslation } from "../i18n/I18n.jsx";
 
@@ -260,7 +260,7 @@ export function Scaffold({ header, children, footer, overlay }) {
   return (
     <div className="min-h-dvh bg-brand-cream flex flex-col">
       {header}
-      <main className="flex-1 overflow-y-auto pt-4 pb-28 px-4 max-w-3xl mx-auto w-full">
+      <main className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-4 pb-28 pt-4 md:pb-6">
         {children}
       </main>
       {overlay}
@@ -270,6 +270,7 @@ export function Scaffold({ header, children, footer, overlay }) {
 }
 
 export function AppBar({
+  activeRoute,
   onToggleLanguage,
   theme,
   onToggleTheme,
@@ -284,7 +285,7 @@ export function AppBar({
   return (
     <header className="sticky top-0 z-30 bg-brand-cream/90 backdrop-blur border-b border-brand-ink/10 px-3 py-3 safe-top sm:px-4">
       <Row justify="between" wrap className="gap-y-2">
-        <Link href={APP_ROUTES.inicio} aria-label={`${CONFIG.marca} — ${t("home")}`}>
+        <Link href={pathForRoute(locale, "inicio")} aria-label={`${CONFIG.marca} — ${t("home")}`}>
           <Row gap={8}>
             <span className="text-2xl">🍔</span>
             <Column gap={0}>
@@ -295,6 +296,22 @@ export function AppBar({
             </Column>
           </Row>
         </Link>
+        <nav className="hidden items-center gap-6 md:flex" aria-label={t("primaryNavigation")}>
+          {[
+            { route: "cardapio", label: t("menu") },
+            { route: "contato", label: t("contact") },
+            { route: "delivery", label: t("delivery") },
+          ].map((item) => (
+            <Link
+              key={item.route}
+              href={pathForRoute(locale, item.route)}
+              aria-current={activeRoute === item.route ? "page" : undefined}
+              className={`border-b-2 py-2 text-sm font-semibold transition ${activeRoute === item.route ? "border-brand-pink text-brand-pink" : "border-transparent text-brand-ink/70 hover:text-brand-pink"}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
         <Row gap={2} className="ml-auto shrink-0">
           <button
             type="button"
@@ -369,7 +386,7 @@ export function AppBar({
 }
 
 export function BottomNav({ active }) {
-  const { t } = useTranslation();
+  const { locale, t } = useTranslation();
   const tabs = [
     { k: "inicio", label: t("home"), icon: "🏠" },
     { k: "cardapio", label: t("menu"), icon: "🍽️" },
@@ -378,12 +395,12 @@ export function BottomNav({ active }) {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-brand-ink/10 px-1.5 py-1.5 safe-bottom sm:px-2">
-      <Row justify="between" align="stretch" className="max-w-3xl mx-auto">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-brand-ink/10 bg-white/95 px-1.5 py-1.5 backdrop-blur safe-bottom sm:px-2 md:hidden">
+      <Row justify="between" align="stretch" className="mx-auto max-w-6xl">
         {tabs.map((tab) => (
           <Link
             key={tab.k}
-            href={APP_ROUTES[tab.k]}
+            href={pathForRoute(locale, tab.k)}
             aria-current={active === tab.k ? "page" : undefined}
             className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 whitespace-nowrap px-1 py-1.5 rounded-xl transition sm:px-3 ${active === tab.k ? "text-brand-pink bg-brand-pink/10" : "text-brand-ink/60 hover:text-brand-ink"}`}
           >

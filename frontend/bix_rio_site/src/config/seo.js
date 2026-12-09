@@ -1,4 +1,5 @@
 import { CONFIG } from "./site.js";
+import { pathForRoute } from "./routes.js";
 
 export const SITE_TITLE = `${CONFIG.marca} | Hamburgueria 24h em Copacabana`;
 export const SITE_DESCRIPTION =
@@ -20,10 +21,18 @@ export function getSiteUrl() {
   return url.origin;
 }
 
-export function createPageMetadata({ title, description, path }) {
+export function createPageMetadata({ locale, route, title, description }) {
   const siteUrl = getSiteUrl();
+  const path = pathForRoute(locale, route);
   const canonical = siteUrl ? `${siteUrl}${path}` : undefined;
   const fullTitle = `${title} | ${CONFIG.marca}`;
+  const alternateLanguages = siteUrl
+    ? {
+        "pt-BR": `${siteUrl}${pathForRoute("pt", route)}`,
+        en: `${siteUrl}${pathForRoute("en", route)}`,
+        "x-default": `${siteUrl}${pathForRoute("pt", route)}`,
+      }
+    : undefined;
   const image = {
     url: "/opengraph-image",
     width: 1200,
@@ -34,12 +43,12 @@ export function createPageMetadata({ title, description, path }) {
   return {
     title,
     description,
-    alternates: canonical ? { canonical } : undefined,
+    alternates: canonical ? { canonical, languages: alternateLanguages } : undefined,
     openGraph: {
       title: fullTitle,
       description,
       siteName: CONFIG.marca,
-      locale: "pt_BR",
+      locale: locale === "en" ? "en_US" : "pt_BR",
       type: "website",
       url: canonical,
       images: [image],

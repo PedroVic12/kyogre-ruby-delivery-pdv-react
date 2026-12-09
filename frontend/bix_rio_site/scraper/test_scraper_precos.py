@@ -42,6 +42,26 @@ class ScraperFormatTests(unittest.TestCase):
             "6b962527-6e4d-49d0-8f69-0519aec47ae5",
         )
 
+    def test_short_bix_rio_url_resolves_to_configured_restaurant(self):
+        self.assertEqual(
+            restaurant_id_from_url(
+                "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/"
+                "bix-rio---santa-clara-copacabana/"
+            ),
+            "6b962527-6e4d-49d0-8f69-0519aec47ae5",
+        )
+
+    def test_unknown_short_url_does_not_use_bix_rio_id(self):
+        with self.assertRaisesRegex(ValueError, "URL curta"):
+            restaurant_id_from_url(
+                "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/another-restaurant/"
+            )
+
+    def test_excel_export_rejects_json_filename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, r"\.xlsx"):
+                save_menu_excel([{"id": "test"}], Path(directory) / "menu.json")
+
     def test_excel_can_be_reviewed_and_read_for_publication(self):
         source_items = extract_items(
             {

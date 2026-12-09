@@ -8,6 +8,9 @@ export class MenuItem {
     unidade = "",
     tags = [],
     destaque = false,
+    imagem = "",
+    nome_en = "",
+    descricao_en = "",
   }) {
     this.id = id;
     this.nome = nome;
@@ -17,6 +20,9 @@ export class MenuItem {
     this.unidade = unidade;
     this.tags = tags;
     this.destaque = destaque;
+    this.imagem = imagem;
+    this.nome_en = nome_en;
+    this.descricao_en = descricao_en;
   }
 
   get temPreco() {

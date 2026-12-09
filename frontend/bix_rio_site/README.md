@@ -1,8 +1,8 @@
 # Bix Rio site
 
 Site da Bix Rio em Next.js App Router. O `src/App.jsx` mantém a interface e os
-controladores existentes; o App Router oferece URLs próprias para início,
-cardápio, delivery e contato, com metadados renderizados no servidor.
+controladores existentes; o App Router oferece URLs localizadas e metadados
+renderizados no servidor.
 
 ## Executar
 
@@ -38,8 +38,11 @@ definida, em produção o site usa o domínio de produção fornecido pelo Verce
 Esses valores alimentam URLs canonical, Open Graph, sitemap e os dados
 estruturados do restaurante. O preview do Vercel é marcado como `noindex`.
 
-As páginas `/`, `/cardapio`, `/delivery` e `/contato` têm metadados próprios;
-`/robots.txt`, `/sitemap.xml` e a imagem social 1200×630 são gerados pelo Next.
+O idioma padrão abre em `/pt`; as rotas em inglês são `/en`, `/en/menu`,
+`/en/delivery` e `/en/contact`. As rotas em português são `/pt`,
+`/pt/cardapio`, `/pt/delivery` e `/pt/contato`. O seletor de idioma mantém a
+página atual e troca para a rota equivalente. `/robots.txt`, `/sitemap.xml` e a
+imagem social 1200×630 são gerados pelo Next.
 Atualize o endereço, telefone e perfis oficiais em `src/config/site.js` antes
 da publicação.
 
@@ -56,6 +59,18 @@ python -m pip install -r scraper/requirements.txt
    ```bash
    python scraper/cli.py scrape
    ```
+
+   O scraper também aceita a URL curta do restaurante Bix Rio sem UUID e
+   continua exportando apenas `.xlsx`. Para executar o script diretamente:
+
+   ```bash
+   python scraper/scraper_precos.py \
+     --url https://www.ifood.com.br/delivery/rio-de-janeiro-rj/bix-rio---santa-clara-copacabana/ \
+     --out scraper/output/cardapio_bixrio.xlsx
+   ```
+
+   Não use `--out ../public/menu.json`: o destino deve ser uma planilha `.xlsx`,
+   que depois é revisada e publicada pelo comando `python scraper/cli.py publish`.
 
 2. Revise ou altere `scraper/output/cardapio_bixrio.xlsx` com Excel ou pandas.
    As colunas incluem `id`, `nome`, `descricao`, `preco`, `categoria`, `tags`,
@@ -89,11 +104,12 @@ python -m unittest test_scraper_precos.py
 
 As ofertas do carrossel inicial ficam em `src/data/promotions.json` e são
 mantidas manualmente pela equipe; o scraper não inventa descontos. O carrossel
-avança automaticamente e também permite navegar pelas setas e indicadores. O
-botão `EN/PT` alterna a interface e o botão de lua/sol no cabeçalho alterna
-entre os temas claro e escuro, salvando a preferência no navegador. Produtos
-podem ter `nome_en` e `descricao_en` na planilha; sem esses campos, o texto
-original é mantido.
+avança automaticamente e também permite navegar pelas setas e indicadores.
+As rotas PT/EN são independentes e compartilháveis; o seletor de idioma mantém
+a página atual ao trocar de idioma. O botão de lua/sol alterna entre os temas
+claro e escuro, salvando a preferência no navegador. Produtos podem ter
+`nome_en` e `descricao_en` na planilha; sem esses campos, o texto original é
+mantido.
 
 O botão de QR no cabeçalho abre códigos dinâmicos para site/cardápio, WhatsApp,
 iFood, Instagram e avaliações. É possível baixar PNG ou imprimir/salvar todos

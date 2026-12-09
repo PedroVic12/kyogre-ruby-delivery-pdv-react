@@ -74,6 +74,7 @@ function AppContent({ toggleLanguage, theme, toggleTheme }) {
     <Scaffold
       header={
         <AppBar
+          activeRoute={rota}
           onToggleLanguage={toggleLanguage}
           theme={theme}
           onToggleTheme={toggleTheme}

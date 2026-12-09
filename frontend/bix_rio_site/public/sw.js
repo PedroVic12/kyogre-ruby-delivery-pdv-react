@@ -1,9 +1,13 @@
-const CACHE_NAME = "bix-rio-v3";
+const CACHE_NAME = "bix-rio-v4";
 const APP_SHELL = [
-  "/",
-  "/cardapio",
-  "/delivery",
-  "/contato",
+  "/pt",
+  "/en",
+  "/pt/cardapio",
+  "/en/menu",
+  "/pt/delivery",
+  "/en/delivery",
+  "/pt/contato",
+  "/en/contact",
   "/manifest.webmanifest",
   "/pwa-icon.svg",
   "/pwa-192.png",
@@ -62,7 +66,7 @@ self.addEventListener("fetch", (event) => {
           return (
             (await cache.match(request)) ||
             (await cache.match(url.pathname)) ||
-            (await cache.match("/")) ||
+            (await cache.match("/pt")) ||
             Response.error()
           );
         }),
@@ -98,14 +102,15 @@ self.addEventListener("push", (event) => {
       body: payload.body || "",
       icon: "/pwa-192.png",
       badge: "/pwa-192.png",
-      data: { url: payload.url || "/" },
+      data: { url: payload.url || "/pt" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const requestedUrl = new URL(event.notification.data?.url || "/", self.location.origin);
-  const targetUrl = requestedUrl.origin === self.location.origin ? requestedUrl.href : self.location.origin;
+  const requestedUrl = new URL(event.notification.data?.url || "/pt", self.location.origin);
+  const targetUrl =
+    requestedUrl.origin === self.location.origin ? requestedUrl.href : `${self.location.origin}/pt`;
   event.waitUntil(self.clients.openWindow(targetUrl));
 });
