@@ -634,7 +634,7 @@ export function SiteFooter() {
               </a>
             </div>
           </div>
-          <div className="flex items-center gap-3 md:pb-1">
+          <div className="flex flex-wrap items-center gap-3 md:pb-1">
             <a
               href={CONFIG.googleReviews}
               target="_blank"

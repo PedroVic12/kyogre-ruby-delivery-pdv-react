@@ -77,10 +77,10 @@ export const metadata = {
       follow: shouldIndex,
       "max-image-preview": "large",
     },
-    verification: process.env.GOOGLE_SITE_VERIFICATION
-      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-      : undefined,
   },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
@@ -104,10 +104,7 @@ export const metadata = {
     images: ["/opengraph-image"],
   },
   icons: {
-    icon: [
-      { url: "/bix_rio_icon.jpeg", type: "image/jpeg", sizes: "225x225" },
-      { url: "/pwa-icon.svg", type: "image/svg+xml", sizes: "any" },
-    ],
+    icon: { url: "/bix_rio_icon.jpeg", type: "image/jpeg", sizes: "225x225" },
     apple: "/pwa-192.png",
   },
   manifest: "/manifest.webmanifest",
