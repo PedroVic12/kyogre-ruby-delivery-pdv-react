@@ -10,7 +10,7 @@ import requests
 
 from scraper_precos import DEFAULT_OUTPUT, RESTAURANT_URL, fetch_menu, save_menu_excel
 
-DEFAULT_API_URL = "http://localhost:8001/api/menu/import"
+DEFAULT_API_URL = "http://localhost:3000/api/menu/import"
 
 
 def parse_bool(value, default=False):
@@ -93,18 +93,18 @@ def publish_excel(filename, api_url, api_token):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Cardápio Bix Rio: raspe para Excel, revise e publique no Node/SQLite."
+        description="Cardápio Bix Rio: raspe para Excel, revise e publique no SQLite."
     )
     commands = parser.add_subparsers(dest="command", required=True)
     scrape = commands.add_parser("scrape", help="Raspar o iFood e gerar um Excel editável")
     scrape.add_argument("--url", default=RESTAURANT_URL, help="URL pública do restaurante")
     scrape.add_argument("--out", type=Path, default=DEFAULT_OUTPUT, help="Destino do arquivo .xlsx")
-    publish = commands.add_parser("publish", help="Enviar o Excel revisado para o Node/SQLite")
+    publish = commands.add_parser("publish", help="Enviar o Excel revisado para a API do site")
     publish.add_argument("--file", type=Path, default=DEFAULT_OUTPUT, help="Planilha .xlsx revisada")
     publish.add_argument(
         "--api-url",
         default=os.environ.get("MENU_API_URL", DEFAULT_API_URL),
-        help="URL do endpoint de importação do Node",
+        help="URL do endpoint de importação do cardápio",
     )
     args = parser.parse_args()
 

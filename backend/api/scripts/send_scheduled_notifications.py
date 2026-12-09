@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 API_URL = os.environ.get(
     "PUSH_API_URL",
-    "http://localhost:8001/api/push/send",
+    "http://localhost:3000/api/push/send",
 )
 ADMIN_TOKEN = os.environ.get("PUSH_ADMIN_TOKEN")
 CONFIG_FILE = Path(__file__).resolve().parents[1] / "notifications" / "schedule.json"
