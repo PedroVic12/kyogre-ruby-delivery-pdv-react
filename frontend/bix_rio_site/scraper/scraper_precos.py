@@ -10,13 +10,17 @@ from urllib.parse import urlsplit
 import pandas as pd
 import requests
 
+
+BIG_BI_URL = "https://www.bigbi.com.br/pt/cardapio"
 RESTAURANT_ID = "6b962527-6e4d-49d0-8f69-0519aec47ae5"
 RESTAURANT_SLUG = "bix-rio---santa-clara-copacabana"
 RESTAURANT_URL = (
     "https://www.ifood.com.br/delivery/rio-de-janeiro-rj/"
     f"{RESTAURANT_SLUG}/{RESTAURANT_ID}"
 )
-MENU_ENDPOINT = f"https://www.ifood.com.br/delivery/rio-de-janeiro-rj/{RESTAURANT_SLUG}"
+MENU_ENDPOINT = f"https://www.ifood.com.br/delivery/rio-de-janeiro-rj/{RESTAURANT_SLUG}/{RESTAURANT_ID}"
+
+
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
     "User-Agent": "Mozilla/5.0 (compatible; BixRioMenuUpdater/1.0)",
