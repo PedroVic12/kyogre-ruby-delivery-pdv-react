@@ -4,9 +4,9 @@ import { createPageMetadata } from "../../config/seo.js";
 
 const pageCopy = {
   pt: {
-    title: "Hamburgueria 24h em Copacabana",
+    title: "Casa de Sucos 24h em Copacabana",
     description:
-      "Hambúrgueres artesanais, lanches, porções, sucos e açaí em Copacabana. Peça delivery, retire na loja ou fale com a Bix Rio.",
+      "Hambúrgueres, lanches, salgados, porções e os melhores sucos e açaí em Copacabana. Peça delivery, retire na loja ou fale com a Bix Rio.",
   },
   en: {
     title: "24-hour burgers in Copacabana",
