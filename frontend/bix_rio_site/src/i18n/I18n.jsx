@@ -49,7 +49,7 @@ const messages = {
     stars: "estrelas",
     callStore: "Ligar para a loja",
     messageWhats: "Falar no WhatsApp",
-    ifoodMenu: "Cardápio no iFood",
+    ifoodMenu: "Cardápio",
     previousPromotion: "Promoção anterior",
     nextPromotion: "Próxima promoção",
     pauseCarousel: "Pausar promoções",
