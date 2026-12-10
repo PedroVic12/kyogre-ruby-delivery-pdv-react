@@ -61,9 +61,9 @@ export default function HomePage({ repo, onAdd, go }) {
           <Row gap={14} align="start">
             <div className="text-3xl">📍</div>
             <Column gap={4} className="flex-1">
-              <b>{CONFIG.endereco}</b>
-              <small className="text-brand-ink/60">{t("open24h")}</small>
-              <small className="text-brand-ink/60">{CONFIG.telefoneDisplay}</small>
+              <h3 className="font-bold text-lg">{CONFIG.endereco}</h3>
+              <p className="text-brand-ink/60">{t("open24h")}</p>
+              <p className="text-brand-ink/60 text-lg">{CONFIG.telefoneDisplay}</p>
             </Column>
           </Row>
           <Row gap={8} className="mt-4" wrap>

@@ -529,8 +529,8 @@ export function AppBar({
                 ▦
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-extrabold">{t("qrStaffAction")}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-brand-ink/70">
+                <span className="block font-extrabold text-black">{t("qrStaffAction")}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-black">
                   {t("qrDescription")}
                 </span>
               </span>
@@ -635,35 +635,42 @@ export function SiteFooter() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 md:pb-1">
+
+
             <a
               href={CONFIG.googleReviews}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-white/40 px-4 py-3 text-sm font-semibold transition hover:bg-white/10"
+              aria-label={t("leaveReview")}
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/40 bg-white px-4 text-sm font-bold text-brand-ink transition hover:-translate-y-0.5"
             >
-              ★ {t("leaveReview")}
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-7 w-7 shrink-0">
+                <path fill="#4285F4" d="M21.35 12.23c0-.74-.07-1.45-.19-2.13H12v4.03h5.25a4.49 4.49 0 0 1-1.95 2.94v2.65h3.16c1.85-1.7 2.89-4.21 2.89-7.49Z" />
+                <path fill="#34A853" d="M12 21.5c2.64 0 4.86-.87 6.46-2.78l-3.16-2.65c-.88.59-2 0.94-3.3.94-2.54 0-4.69-1.72-5.46-4.02H3.27v2.73A10.9 10.9 0 0 0 12 21.5Z" />
+                <path fill="#FBBC05" d="M6.54 12.99a6.54 6.54 0 0 1 0-1.98V8.28H3.27a10.9 10.9 0 0 0 0 7.44l3.27-2.73Z" />
+                <path fill="#EA4335" d="M12 6.99c1.44 0 2.73.49 3.74 1.46l2.81-2.81A10.47 10.47 0 0 0 12 2.5a10.9 10.9 0 0 0-8.73 4.78l3.27 2.73c.77-2.3 2.92-4.02 5.46-4.02Z" />
+              </svg>
+              <span>{t("leaveReview")}</span>
             </a>
             <a
               href={CONFIG.instagram}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("instagramLink")}
-              className="grid h-12 w-12 place-items-center rounded-full border border-white/40 text-xl transition hover:bg-white/10"
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/40 bg-white px-4 text-sm font-bold text-brand-ink transition hover:-translate-y-0.5"
             >
-              ◎
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-7 w-7 shrink-0">
+                <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="2" />
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
+                <circle cx="17.5" cy="6.5" r="1.25" fill="currentColor" />
+              </svg>
+              <span>{t("instagram")}</span>
             </a>
-            <a
-              href={CONFIG.googleReviews}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t("googleLink")}
-              className="grid h-12 w-12 place-items-center rounded-full border border-white/40 text-xl transition hover:bg-white/10"
-            >
-              ★
-            </a>
+           
+
           </div>
         </div>
-        <div className="mt-8 border-t border-white/20 pt-5 text-xs text-white/70">
+        <div className="mt-8 border-t border-white/200 pt-5 text-xs text-white/200">
           © {CONFIG.marca} · {CONFIG.endereco}
         </div>
       </div>
