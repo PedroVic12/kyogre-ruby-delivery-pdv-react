@@ -1,16 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
 import webPush from "web-push";
-import { getSiteDatabase } from "../../../../lib/site-database.js";
+import { hasValidBearerToken } from "../../../../lib/api-auth.js";
+import {
+  DatabaseConfigurationError,
+  getSiteDatabase,
+} from "../../../../lib/site-database.js";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-function hasValidToken(header, expectedToken) {
-  if (!expectedToken || !header?.startsWith("Bearer ")) return false;
-  const supplied = Buffer.from(header.slice(7));
-  const expected = Buffer.from(expectedToken);
-  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
-}
 
 export async function POST(request) {
   const expectedToken = process.env.PUSH_ADMIN_TOKEN;
@@ -20,7 +16,7 @@ export async function POST(request) {
       { status: 503 },
     );
   }
-  if (!hasValidToken(request.headers.get("authorization"), expectedToken)) {
+  if (!hasValidBearerToken(request.headers.get("authorization"), expectedToken)) {
     return Response.json({ error: "Unauthorized notification sender." }, { status: 401 });
   }
 
@@ -104,7 +100,7 @@ export async function POST(request) {
     console.error("Could not send push notifications:", error);
     return Response.json(
       { error: "Could not send push notifications." },
-      { status: error.message.includes("TURSO_") ? 503 : 500 },
+      { status: error instanceof DatabaseConfigurationError ? 503 : 500 },
     );
   }
 }

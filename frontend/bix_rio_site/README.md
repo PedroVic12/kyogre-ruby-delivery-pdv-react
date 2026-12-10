@@ -6,34 +6,43 @@ renderizados no servidor.
 
 ## Executar
 
-Terminal 1 — Node API para menu/SQLite e notificações:
+Configure `.env.local` a partir de `.env.example`. Para desenvolver sem
+compartilhar dados com produção, use um banco Turso separado ou um arquivo
+SQLite local com `TURSO_DATABASE_URL=file:./data/menu.sqlite3`. Crie a pasta
+`data/` antes de iniciar o Next se ela ainda não existir.
+
+Inicie o site e as rotas de API integradas:
 
 ```bash
-cd ../../backend/api
-npm install
-PORT=8001 npm run start:site
-```
-
-Terminal 2 — site:
-
-```bash
+mkdir -p data
 npm install
 npm run dev
 ```
 
-Em desenvolvimento, o Next encaminha `/api/menu` e `/api/push` para
-`localhost:8001`. A API antiga de pedidos e o backend Python não são
-substituídos.
+O Next serve `/api/menu` e `/api/push` no mesmo domínio do site. As rotas usam
+Turso/libSQL, um banco hospedado compatível com SQLite. Não é necessário iniciar
+o servidor Express antigo para o site; os outros endpoints de pedidos não são
+substituídos por esta API.
 
 ## Deploy no Vercel e SEO
 
 Configure o diretório `frontend/bix_rio_site` como Root Directory no projeto
-Vercel. Defina `SITE_API_ORIGIN` como a origem HTTPS pública da API Node
-(obrigatória no Vercel; por exemplo, `https://api.seudominio.com`). O rewrite
-do Next encaminha `/api/*` para essa origem sem expor tokens no navegador.
+Vercel. As rotas `/api/menu` e `/api/push` são funções Next.js no mesmo domínio;
+não configure `SITE_API_ORIGIN` nem aponte o proxy do site para ele próprio.
+Crie um banco no Turso e configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` no
+ambiente do Vercel. Configure também `MENU_IMPORT_TOKEN`,
+`PUSH_ADMIN_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
+Use valores separados para Production, Preview e Development quando apropriado.
+Os dados do cardápio e inscrições push ficam no banco Turso, não no filesystem
+efêmero de uma função Vercel.
+
+O build não precisa de credenciais do Turso para compilar; as chamadas da API
+retornam erro explícito até que as variáveis de runtime estejam configuradas.
+Copie `.env.example` para `.env.local` no desenvolvimento e não envie segredos
+ao Git.
 
 Quando o domínio estiver definido, configure também
-`NEXT_PUBLIC_SITE_URL=https://seudominio.com`. Se essa variável não estiver
+`NEXT_PUBLIC_SITE_URL=https://bixrio.vercel.app`. Se essa variável não estiver
 definida, em produção o site usa o domínio de produção fornecido pelo Vercel.
 Esses valores alimentam URLs canonical, Open Graph, sitemap e os dados
 estruturados do restaurante. O preview do Vercel é marcado como `noindex`.
@@ -51,9 +60,9 @@ da publicação.
 SEO ajuda o Google a entender as páginas, mas não garante posição ou prazo de
 indexação. Faça estes passos após publicar o domínio definitivo:
 
-1. Configure `NEXT_PUBLIC_SITE_URL` com a URL HTTPS canônica e
-   `SITE_API_ORIGIN` com a API de produção. Confira se as páginas de produção
-   não recebem `noindex`; os previews do Vercel são intencionalmente `noindex`.
+1. Configure `NEXT_PUBLIC_SITE_URL` com a URL HTTPS canônica. Confira se as
+   páginas de produção não recebem `noindex`; os previews do Vercel são
+   intencionalmente `noindex`.
 2. Adicione e verifique o domínio no [Google Search Console][search-console].
    A verificação pode ser feita por DNS; se preferir a meta tag, defina
    `GOOGLE_SITE_VERIFICATION` no Vercel. O Next inclui esse valor no metadata
@@ -149,7 +158,7 @@ python -m pip install -r scraper/requirements.txt
 2. Revise ou altere `scraper/output/cardapio_bixrio.xlsx` com Excel ou pandas.
    As colunas incluem `id`, `nome`, `descricao`, `preco`, `categoria`, `tags`,
    `destaque`, `disponivel`, `imagem`, `nome_en` e `descricao_en`.
-3. Configure `MENU_IMPORT_TOKEN` no processo Node e o mesmo valor em
+3. Configure `MENU_IMPORT_TOKEN` no Vercel e o mesmo valor como
    `MENU_API_TOKEN` no terminal Python. Em seguida publique a planilha revisada:
 
    ```bash
@@ -157,10 +166,10 @@ python -m pip install -r scraper/requirements.txt
    ```
 
 O comando `publish` valida IDs, campos e preços; converte a planilha em dados
-para a API e o Node substitui o cardápio no SQLite numa transação. O tráfego da
-API usa JSON como formato de transporte, mas **não gera nem usa um arquivo
-JSON para armazenar o cardápio**. O banco persistido fica em
-`backend/api/data/menu.sqlite3` (ou no caminho de `MENU_DB_PATH`).
+para a API e substitui o cardápio no Turso/libSQL numa operação transacional. O
+tráfego da API usa JSON como formato de transporte, mas **não gera nem usa um
+arquivo JSON para armazenar o cardápio**. Turso usa SQLite/libSQL hospedado; a
+planilha Excel continua sendo a cópia editável para revisão.
 
 O site busca `GET /api/menu`. Se a API ainda não tiver itens ou estiver
 indisponível, usa o cardápio de demonstração e informa o fallback. O Excel
@@ -170,8 +179,8 @@ planilha anterior se a consulta ao iFood falhar.
 Testes:
 
 ```bash
-cd scraper
-python -m unittest test_scraper_precos.py
+npm test
+(cd scraper && python -m unittest test_scraper_precos.py)
 ```
 
 ## Promoções, idioma e QR codes
@@ -206,7 +215,7 @@ Gere as chaves VAPID no diretório `../../backend/api`:
 npx web-push generate-vapid-keys
 ```
 
-Configure no ambiente do Node, sem colocar os valores no Git:
+Configure no ambiente do Vercel, sem colocar os valores no Git:
 
 ```text
 VAPID_PUBLIC_KEY=...
@@ -214,13 +223,12 @@ VAPID_PRIVATE_KEY=...
 VAPID_SUBJECT=mailto:contato@seudominio.com
 PUSH_ADMIN_TOKEN=...
 MENU_IMPORT_TOKEN=...
-PUSH_ALLOWED_ORIGIN=https://seudominio.com
-PORT=8001
 ```
 
 Use `MENU_IMPORT_TOKEN` também como `MENU_API_TOKEN` no ambiente Python.
 `MENU_API_URL` pode apontar para outro endereço; por padrão é
-`http://localhost:8001/api/menu/import`.
+`http://localhost:3000/api/menu/import`. Para publicar no site online, use
+`https://bixrio.vercel.app/api/menu/import`.
 
 O botão de sino pede consentimento e permite cancelar a inscrição. As
 notificações programadas são definidas em
@@ -230,6 +238,12 @@ notificações programadas são definidas em
 cron/Agendador de Tarefas. O SQLite de estado evita reenvio no mesmo dia.
 Notificações push exigem HTTPS em produção e os valores secretos permanecem
 somente no servidor.
+
+Para disparar notificações programadas no site publicado, defina
+`PUSH_API_URL=https://bixrio.vercel.app/api/push/send` e o mesmo
+`PUSH_ADMIN_TOKEN` configurado no Vercel no ambiente do agendador. O endpoint
+de envio é protegido por Bearer token; a chave privada VAPID nunca é enviada ao
+navegador.
 
 ## Ícones do restaurante
 

@@ -1,4 +1,7 @@
-import { getSiteDatabase } from "../../../../lib/site-database.js";
+import {
+  DatabaseConfigurationError,
+  getSiteDatabase,
+} from "../../../../lib/site-database.js";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,7 +36,10 @@ export async function POST(request) {
     return Response.json({ saved: true }, { status: 201 });
   } catch (error) {
     console.error("Could not save push subscription:", error);
-    return Response.json({ error: "Could not save push subscription." }, { status: 500 });
+    return Response.json(
+      { error: "Could not save push subscription." },
+      { status: error instanceof DatabaseConfigurationError ? 503 : 500 },
+    );
   }
 }
 
@@ -58,6 +64,9 @@ export async function DELETE(request) {
     return Response.json({ removed: true });
   } catch (error) {
     console.error("Could not remove push subscription:", error);
-    return Response.json({ error: "Could not remove push subscription." }, { status: 500 });
+    return Response.json(
+      { error: "Could not remove push subscription." },
+      { status: error instanceof DatabaseConfigurationError ? 503 : 500 },
+    );
   }
 }

@@ -1,5 +1,8 @@
 import { hasValidBearerToken } from "../../../../lib/api-auth.js";
-import { replaceMenuItems } from "../../../../lib/site-database.js";
+import {
+  DatabaseConfigurationError,
+  replaceMenuItems,
+} from "../../../../lib/site-database.js";
 import { validateMenuItems } from "../../../../lib/menu-validation.js";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +37,9 @@ export async function POST(request) {
     return Response.json({ imported: result.items.length });
   } catch (error) {
     console.error("Could not import menu items into Turso/libSQL:", error);
-    return Response.json({ error: "Could not save the menu." }, { status: 500 });
+    return Response.json(
+      { error: "Could not save the menu." },
+      { status: error instanceof DatabaseConfigurationError ? 503 : 500 },
+    );
   }
 }

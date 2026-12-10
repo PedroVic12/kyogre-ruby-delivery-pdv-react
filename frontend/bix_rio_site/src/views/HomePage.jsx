@@ -20,21 +20,21 @@ export default function HomePage({ repo, onAdd, go }) {
 
   return (
     <Column gap={28}>
-      <section>
+      {/* <section>
         <h1 className="text-xl font-extrabold leading-tight text-brand-ink sm:text-2xl">
           {t("homeSeoTitle")}
         </h1>
         <p className="mt-1 text-sm text-brand-ink/60">{t("homeSeoDescription")}</p>
-      </section>
+      </section> */}
       <PromotionsCarousel repo={repo} onNavigate={go} />
-      <section>
+      {/* <section>
         <SectionTitle title={t("popularTitle")} subtitle={t("popularSubtitle")} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {destaques.map((item) => (
             <ProdutoCard key={item.id} item={item} onAdd={onAdd} added={false} />
           ))}
         </div>
-      </section>
+      </section> */}
       {combo && (
         <section>
           <SectionTitle

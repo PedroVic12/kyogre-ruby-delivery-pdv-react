@@ -3,17 +3,23 @@ import { createClient } from "@libsql/client";
 let client;
 let schemaPromise;
 
+export class DatabaseConfigurationError extends Error {}
+
 function getClient() {
   if (client) return client;
 
   const url = process.env.TURSO_DATABASE_URL?.trim();
   if (!url) {
-    throw new Error("TURSO_DATABASE_URL must be configured for the site API.");
+    throw new DatabaseConfigurationError(
+      "TURSO_DATABASE_URL must be configured for the site API.",
+    );
   }
 
   const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
   if (url.startsWith("libsql://") && !authToken) {
-    throw new Error("TURSO_AUTH_TOKEN is required for a hosted Turso database.");
+    throw new DatabaseConfigurationError(
+      "TURSO_AUTH_TOKEN is required for a hosted Turso database.",
+    );
   }
 
   client = createClient({

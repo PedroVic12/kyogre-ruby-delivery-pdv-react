@@ -427,15 +427,15 @@ export function AppBar({
             onClick={() => setMenuOpen(true)}
             aria-label={t("openMenu")}
             aria-expanded={menuOpen}
-            className="grid h-9 w-9 place-items-center rounded-full bg-brand-pink text-xl font-bold text-white shadow-soft"
+            className="grid h-9 w-9 place-items-center rounded-full bg-orange-500 text-xl font-bold text-white shadow-soft"
           >
             ☰
           </button>
         </div>
       </Row>
       {menuOpen && typeof document !== "undefined" && createPortal(
-        <div
-          className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-brand-pink text-white md:hidden"
+          <div
+            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-orange-500 text-white md:hidden"
           role="dialog"
           aria-modal="true"
           aria-label={t("primaryNavigation")}
@@ -594,7 +594,7 @@ export function SiteFooter() {
     locale === "en" ? "Hi! I'd like to place an order 🍔" : "Olá! Quero fazer um pedido 🍔";
 
   return (
-    <footer className="relative overflow-hidden bg-brand-pink text-white">
+    <footer className="relative overflow-hidden bg-orange-500 text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-12 h-52 w-52 rounded-full border-[34px] border-white/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-8 h-64 w-64 rounded-full border-[44px] border-white/5" />
       <div className="relative mx-auto max-w-6xl px-4 py-10 sm:py-14">

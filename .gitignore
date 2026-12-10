@@ -10,6 +10,7 @@ backend/api/node_modules/
 frontend/bix_rio_site/node_modules/
 frontend/bix_rio_site/.next/
 frontend/bix_rio_site/.vercel/
+frontend/bix_rio_site/data/
 frontend/bix_rio_site/scraper/__pycache__/
 frontend/bix_rio_site/scraper/output/
 

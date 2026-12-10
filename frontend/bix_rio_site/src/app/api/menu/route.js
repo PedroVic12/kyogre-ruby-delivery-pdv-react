@@ -1,4 +1,7 @@
-import { getSiteDatabase } from "../../../lib/site-database.js";
+import {
+  DatabaseConfigurationError,
+  getSiteDatabase,
+} from "../../../lib/site-database.js";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,7 +36,7 @@ export async function GET() {
     console.error("Could not read the menu database:", error);
     return Response.json(
       { error: "Could not read the menu." },
-      { status: error.message.includes("TURSO_") ? 503 : 500 },
+      { status: error instanceof DatabaseConfigurationError ? 503 : 500 },
     );
   }
 }
