@@ -35,7 +35,7 @@ export default function HomePage({ repo, onAdd, go }) {
           ))}
         </div>
       </section> */}
-      {combo && (
+      {/*       {combo && (
         <section>
           <SectionTitle
             title={t("homeComboTitle")}
@@ -54,7 +54,9 @@ export default function HomePage({ repo, onAdd, go }) {
             </Row>
           </Card>
         </section>
-      )}
+    )} */}
+
+
       <section>
         <SectionTitle title={t("homeVisit")} />
         <Card>
