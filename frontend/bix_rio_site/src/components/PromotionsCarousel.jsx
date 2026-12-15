@@ -3,24 +3,35 @@ import promotions from "../data/promotions.json";
 import { brl } from "../utils/formatters.js";
 import { useTranslation, localizedProduct } from "../i18n/I18n.jsx";
 
+
+// Vídeos da pasta /public/videos/
+const REEL_VIDEOS = [
+  "/videos/bixrio-1.mp4",
+  "/videos/bixrio-2.mp4",
+];
+
 export default function PromotionsCarousel({ repo, onNavigate }) {
   const { locale, t } = useTranslation();
   const sectionRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
+  const videoRefs = useRef([]);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [autoplayEnabled, setAutoplayEnabled] = useState(true);
-  const [failedImages, setFailedImages] = useState({});
-  const offers = promotions
-    .map((promotion) => ({
-      promotion,
-      item:
-        repo.buscarPorId(promotion.itemId) ||
-        repo.pesquisar(promotion.titulo).find((candidate) => candidate.temPreco) ||
-        null,
-    }));
+
+  // Garante 2 cards (ou mais, se houver mais promoções/vídeos)
+  const offers = promotions.slice(0, REEL_VIDEOS.length).map((promotion, index) => ({
+    promotion,
+    videoSrc: REEL_VIDEOS[index],
+    item:
+      repo.buscarPorId(promotion.itemId) ||
+      repo.pesquisar(promotion.titulo).find((candidate) => candidate.temPreco) ||
+      null,
+  }));
 
   const goToSlide = useCallback((index) => {
     const viewport = viewportRef.current;
@@ -42,6 +53,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
     setActiveIndex(index);
   }, []);
 
+  // Observa se a seção está visível na tela
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return undefined;
@@ -52,12 +64,27 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.1 },
+      { threshold: 0.2 },
     );
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
 
+  // Reproduz apenas o vídeo do slide ativo quando a seção está visível
+  useEffect(() => {
+    videoRefs.current.forEach((video, index) => {
+      if (!video) return;
+      if (isVisible && index === activeIndex && !isPaused) {
+        video.play().catch(() => {
+          // Navegadores podem bloquear autoplay se não estiver mudo
+        });
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeIndex, isVisible, isPaused]);
+
+  // Avanço automático entre os Reels
   useEffect(() => {
     if (
       offers.length < 2 ||
@@ -71,7 +98,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
 
     const interval = window.setInterval(() => {
       goToSlide((activeIndex + 1) % offers.length);
-    }, 5000);
+    }, 8000); // 8s por vídeo (ajuste se preferir)
     return () => window.clearInterval(interval);
   }, [activeIndex, autoplayEnabled, goToSlide, isPaused, isVisible, offers.length]);
 
@@ -100,23 +127,22 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
     <section
       ref={sectionRef}
       aria-label={t("homeFeaturedTitle")}
+      className="w-full"
       onPointerEnter={() => setIsPaused(true)}
       onPointerLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false);
-      }}
       onTouchStart={() => setIsPaused(true)}
       onTouchEnd={() => setIsPaused(false)}
     >
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+      <div className="mb-3 flex items-end justify-between gap-2 px-1">
+        <div className="min-w-0">
           <h2 className="text-lg font-extrabold text-brand-ink sm:text-xl">
             {t("homeFeaturedTitle")}
           </h2>
           <p className="text-sm text-brand-ink/60">{t("homeFeaturedSubtitle")}</p>
         </div>
       </div>
+
+      {/* Viewport horizontal com snap (mobile-first) */}
       <div
         ref={viewportRef}
         role="group"
@@ -124,79 +150,93 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
         className="overflow-x-auto scroll-x snap-x snap-mandatory scrollbar-hide"
         onScroll={handleScroll}
       >
-        <div ref={trackRef} className="flex gap-4 px-1 pb-3 sm:gap-5">
-          {offers.map(({ promotion, item }, index) => {
-            const imageUrl = safeImageSource(promotion.imagem || item?.imagem);
-            const imageFailed = failedImages[promotion.id];
-            const cardThemes = [
-              "bg-brand-pink/10",
-              "bg-brand-violet/10",
-              "bg-brand-cream",
-            ];
+        <div
+          ref={trackRef}
+          className="flex gap-3 px-2 pb-4 sm:justify-center sm:gap-6"
+        >
+          {offers.map(({ promotion, videoSrc, item }, index) => {
+            const title = locale === "en" ? promotion.titulo_en : promotion.titulo;
+            const description =
+              locale === "en" ? promotion.descricao_en : promotion.descricao;
+            const badge = locale === "en" ? promotion.rotulo_en : promotion.rotulo;
 
             return (
-            <article
-              key={promotion.id}
-              className="w-[min(84vw,26rem)] shrink-0 snap-center overflow-hidden rounded-[1.75rem] bg-white text-brand-ink shadow-soft"
-            >
-              <div className="relative h-52 overflow-hidden bg-gradient-to-br from-brand-pink/20 via-brand-cream to-brand-violet/20 sm:h-72">
-                {imageUrl && !imageFailed ? (
-                  <img
-                    src={imageUrl}
-                    alt={locale === "en" ? promotion.titulo_en : promotion.titulo}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setFailedImages((current) => ({ ...current, [promotion.id]: true }))
-                    }
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className={`grid h-full place-items-center ${cardThemes[index % cardThemes.length]}`}
-                    aria-hidden="true"
+              <article
+                key={promotion.id}
+                className="relative aspect-[9/16] w-[78vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-[2rem] bg-brand-ink shadow-soft ring-1 ring-black/10 transition-transform duration-300"
+              >
+                {/* Vídeo estilo Reels */}
+                <video
+                  ref={(el) => {
+                    videoRefs.current[index] = el;
+                  }}
+                  src={videoSrc}
+                  muted={isMuted}
+                  loop
+                  playsInline
+                  preload={index === 0 ? "auto" : "metadata"}
+                  className="h-full w-full object-cover"
+                />
+
+                {/* Gradiente escuro inferior para leitura do texto */}
+                <div
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/25"
+                  aria-hidden="true"
+                />
+
+                {/* Topo: Badge + Botão de Som */}
+                <div className="absolute left-3 right-3 top-3 flex items-center justify-between">
+                  <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand-pinkDark shadow-soft backdrop-blur-sm">
+                    {badge}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsMuted((prev) => !prev)}
+                    aria-label={isMuted ? "Ativar som" : "Silenciar vídeo"}
+                    className="grid h-9 w-9 place-items-center rounded-full bg-black/45 text-sm text-white backdrop-blur-md transition hover:bg-black/65"
                   >
-                    <span className="select-none text-[7rem] drop-shadow-[0_12px_12px_rgba(23,18,31,0.16)] sm:text-[9rem]">
-                      {promotion.emoji}
-                    </span>
-                  </div>
-                )}
-                <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand-pinkDark shadow-soft">
-                  {locale === "en" ? promotion.rotulo_en : promotion.rotulo}
-                </span>
-              </div>
-              <div className="flex min-h-40 items-center justify-between gap-4 p-4 sm:min-h-44 sm:p-6">
-                <div className="min-w-0">
-                  <h3 className="text-xl font-black uppercase leading-tight sm:text-2xl">
-                    {locale === "en" ? promotion.titulo_en : promotion.titulo}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-sm font-semibold text-brand-ink/65">
-                    {locale === "en" ? promotion.descricao_en : promotion.descricao}
-                  </p>
-                  {item?.temPreco && (
-                    <span className="mt-2 block text-sm font-extrabold text-brand-pink">
-                      {brl(item.preco)}
-                    </span>
-                  )}
-                  {item && (
-                    <span className="sr-only">{localizedProduct(item, locale, "nome")}</span>
-                  )}
+                    {isMuted ? "🔇" : "🔊"}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("cardapio")}
-                  aria-label={`${t("explore")}: ${locale === "en" ? promotion.titulo_en : promotion.titulo}`}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-pink text-2xl font-bold text-white transition hover:scale-105 hover:bg-brand-pinkDark"
-                >
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </article>
+
+                {/* Base estilo vitrine Reels: Título, descrição, preço e CTA */}
+                <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 p-4 text-white">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-black uppercase leading-tight drop-shadow sm:text-xl">
+                      {title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-xs font-medium text-white/85 sm:text-sm">
+                      {description}
+                    </p>
+                    {item?.temPreco && (
+                      <span className="mt-2 inline-block rounded-full bg-brand-pink px-2.5 py-0.5 text-xs font-extrabold text-white">
+                        {brl(item.preco)}
+                      </span>
+                    )}
+                    {item && (
+                      <span className="sr-only">
+                        {localizedProduct(item, locale, "nome")}
+                      </span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("cardapio")}
+                    aria-label={`${t("explore")}: ${title}`}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-pink text-xl font-bold text-white shadow-lg transition hover:scale-105 hover:bg-brand-pinkDark active:scale-95"
+                  >
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </article>
             );
           })}
         </div>
       </div>
+
+      {/* Controles inferiores compactos */}
       {offers.length > 1 && (
         <div className="mt-1 flex items-center justify-center gap-2">
           <button
@@ -204,7 +244,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
             onClick={() => setAutoplayEnabled((enabled) => !enabled)}
             aria-label={autoplayEnabled ? t("pauseCarousel") : t("playCarousel")}
             aria-pressed={autoplayEnabled}
-            className="grid h-10 w-10 place-items-center rounded-full bg-brand-ink/5 text-brand-ink/70 transition hover:bg-brand-ink/10"
+            className="grid h-9 w-9 place-items-center rounded-full bg-brand-ink/5 text-sm text-brand-ink/70 transition hover:bg-brand-ink/10"
           >
             <span aria-hidden="true">{autoplayEnabled ? "Ⅱ" : "▶"}</span>
           </button>
@@ -212,7 +252,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
             type="button"
             onClick={previous}
             aria-label={t("previousPromotion")}
-            className="grid h-10 w-10 place-items-center rounded-full bg-brand-ink/5 text-xl text-brand-ink/70 transition hover:bg-brand-ink/10"
+            className="grid h-9 w-9 place-items-center rounded-full bg-brand-ink/5 text-xl text-brand-ink/70 transition hover:bg-brand-ink/10"
           >
             ‹
           </button>
@@ -228,12 +268,11 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
                 aria-label={`${t("goToPromotion")} ${index + 1}`}
                 aria-pressed={activeIndex === index}
                 onClick={() => goToSlide(index)}
-                className="flex h-10 w-8 items-center justify-center"
+                className="flex h-9 w-7 items-center justify-center"
               >
                 <span
-                  className={`h-2 rounded-full transition-all ${
-                    activeIndex === index ? "w-5 bg-brand-pink" : "w-2 bg-brand-ink/25"
-                  }`}
+                  className={`h-2 rounded-full transition-all ${activeIndex === index ? "w-5 bg-brand-pink" : "w-2 bg-brand-ink/25"
+                    }`}
                 />
               </button>
             ))}
@@ -242,7 +281,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
             type="button"
             onClick={next}
             aria-label={t("nextPromotion")}
-            className="grid h-10 w-10 place-items-center rounded-full bg-brand-ink/5 text-xl text-brand-ink/70 transition hover:bg-brand-ink/10"
+            className="grid h-9 w-9 place-items-center rounded-full bg-brand-ink/5 text-xl text-brand-ink/70 transition hover:bg-brand-ink/10"
           >
             ›
           </button>
@@ -250,15 +289,4 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
       )}
     </section>
   );
-}
-
-function safeImageSource(value) {
-  if (typeof value !== "string" || !value.trim()) return "";
-
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
 }
