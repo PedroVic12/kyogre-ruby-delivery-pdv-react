@@ -3,8 +3,6 @@ import promotions from "../data/promotions.json";
 import { brl } from "../utils/formatters.js";
 import { useTranslation, localizedProduct } from "../i18n/I18n.jsx";
 
-
-// Vídeos da pasta /public/videos/
 const REEL_VIDEOS = [
   "/videos/bixrio-1.mp4",
   "/videos/bixrio-2.mp4",
@@ -13,17 +11,15 @@ const REEL_VIDEOS = [
 export default function PromotionsCarousel({ repo, onNavigate }) {
   const { locale, t } = useTranslation();
   const sectionRef = useRef(null);
-  const viewportRef = useRef(null);
-  const trackRef = useRef(null);
   const videoRefs = useRef([]);
+  const touchStartX = useRef(0);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [autoplayEnabled, setAutoplayEnabled] = useState(true);
+  const [progress, setProgress] = useState(0);
 
-  // Garante 2 cards (ou mais, se houver mais promoções/vídeos)
   const offers = promotions.slice(0, REEL_VIDEOS.length).map((promotion, index) => ({
     promotion,
     videoSrc: REEL_VIDEOS[index],
@@ -33,27 +29,19 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
       null,
   }));
 
-  const goToSlide = useCallback((index) => {
-    const viewport = viewportRef.current;
-    const slide = trackRef.current?.children[index];
-    if (!viewport || !slide) return;
+  const goToSlide = useCallback(
+    (index) => {
+      const nextIndex = (index + offers.length) % offers.length;
+      setActiveIndex(nextIndex);
+      setProgress(0);
+    },
+    [offers.length],
+  );
 
-    const slideRect = slide.getBoundingClientRect();
-    const viewportRect = viewport.getBoundingClientRect();
-    const left =
-      viewport.scrollLeft +
-      slideRect.left -
-      viewportRect.left -
-      (viewport.clientWidth - slideRect.width) / 2;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth";
+  const previous = () => goToSlide(activeIndex - 1);
+  const next = () => goToSlide(activeIndex + 1);
 
-    viewport.scrollTo({ left, behavior });
-    setActiveIndex(index);
-  }, []);
-
-  // Observa se a seção está visível na tela
+  // Detecta se o carrossel está visível na tela
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return undefined;
@@ -64,62 +52,39 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.2 },
+      { threshold: 0.25 },
     );
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
 
-  // Reproduz apenas o vídeo do slide ativo quando a seção está visível
+  // Reproduz apenas o vídeo ativo do início e pausa os demais
   useEffect(() => {
     videoRefs.current.forEach((video, index) => {
       if (!video) return;
       if (isVisible && index === activeIndex && !isPaused) {
-        video.play().catch(() => {
-          // Navegadores podem bloquear autoplay se não estiver mudo
-        });
+        video.currentTime = 0;
+        video.play().catch(() => { });
       } else {
         video.pause();
       }
     });
   }, [activeIndex, isVisible, isPaused]);
 
-  // Avanço automático entre os Reels
-  useEffect(() => {
-    if (
-      offers.length < 2 ||
-      !isVisible ||
-      isPaused ||
-      !autoplayEnabled ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return undefined;
-    }
-
-    const interval = window.setInterval(() => {
-      goToSlide((activeIndex + 1) % offers.length);
-    }, 8000); // 8s por vídeo (ajuste se preferir)
-    return () => window.clearInterval(interval);
-  }, [activeIndex, autoplayEnabled, goToSlide, isPaused, isVisible, offers.length]);
-
-  const handleScroll = (event) => {
-    const viewport = event.currentTarget;
-    const slides = Array.from(trackRef.current?.children || []);
-    const center = viewport.getBoundingClientRect().left + viewport.clientWidth / 2;
-    const closestIndex = slides.reduce(
-      (closest, slide, index) => {
-        const rect = slide.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - center);
-        return distance < closest.distance ? { index, distance } : closest;
-      },
-      { index: 0, distance: Number.POSITIVE_INFINITY },
-    ).index;
-
-    setActiveIndex((current) => (current === closestIndex ? current : closestIndex));
+  // Suporte a swipe no mobile
+  const handleTouchStart = (event) => {
+    touchStartX.current = event.touches[0].clientX;
+    setIsPaused(true);
   };
 
-  const previous = () => goToSlide((activeIndex - 1 + offers.length) % offers.length);
-  const next = () => goToSlide((activeIndex + 1) % offers.length);
+  const handleTouchEnd = (event) => {
+    const deltaX = event.changedTouches[0].clientX - touchStartX.current;
+    setIsPaused(false);
+    if (Math.abs(deltaX) > 45) {
+      if (deltaX < 0) next();
+      else previous();
+    }
+  };
 
   if (!offers.length) return null;
 
@@ -127,11 +92,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
     <section
       ref={sectionRef}
       aria-label={t("homeFeaturedTitle")}
-      className="w-full"
-      onPointerEnter={() => setIsPaused(true)}
-      onPointerLeave={() => setIsPaused(false)}
-      onTouchStart={() => setIsPaused(true)}
-      onTouchEnd={() => setIsPaused(false)}
+      className="mx-auto w-full max-w-sm px-2 sm:max-w-md"
     >
       <div className="mb-3 flex items-end justify-between gap-2 px-1">
         <div className="min-w-0">
@@ -142,50 +103,92 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
         </div>
       </div>
 
-      {/* Viewport horizontal com snap (mobile-first) */}
+      {/* Palco único: 1 vídeo por vez com transição profissional */}
       <div
-        ref={viewportRef}
         role="group"
         aria-label={t("homeFeaturedTitle")}
-        className="overflow-x-auto scroll-x snap-x snap-mandatory scrollbar-hide"
-        onScroll={handleScroll}
+        onPointerEnter={() => setIsPaused(true)}
+        onPointerLeave={() => setIsPaused(false)}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative aspect-[9/16] w-full overflow-hidden rounded-[2rem] bg-brand-ink shadow-soft ring-1 ring-black/10"
       >
+        {/* Barras de progresso estilo Stories/Reels no topo */}
+        {offers.length > 1 && (
+          <div className="absolute left-3 right-3 top-3 z-20 flex gap-1.5">
+            {offers.map(({ promotion }, index) => {
+              const width =
+                index < activeIndex
+                  ? "100%"
+                  : index === activeIndex
+                    ? `${progress}%`
+                    : "0%";
+              return (
+                <button
+                  key={promotion.id}
+                  type="button"
+                  aria-label={`${t("goToPromotion")} ${index + 1}`}
+                  onClick={() => goToSlide(index)}
+                  className="h-1 flex-1 overflow-hidden rounded-full bg-white/30 backdrop-blur-sm"
+                >
+                  <div
+                    className="h-full rounded-full bg-white transition-[width] duration-150 ease-linear"
+                    style={{ width }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Faixa animada dos slides (100% da largura cada) */}
         <div
-          ref={trackRef}
-          className="flex gap-3 px-2 pb-4 sm:justify-center sm:gap-6"
+          className="flex h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
           {offers.map(({ promotion, videoSrc, item }, index) => {
             const title = locale === "en" ? promotion.titulo_en : promotion.titulo;
             const description =
               locale === "en" ? promotion.descricao_en : promotion.descricao;
             const badge = locale === "en" ? promotion.rotulo_en : promotion.rotulo;
+            const isActive = index === activeIndex;
 
             return (
               <article
                 key={promotion.id}
-                className="relative aspect-[9/16] w-[78vw] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-[2rem] bg-brand-ink shadow-soft ring-1 ring-black/10 transition-transform duration-300"
+                aria-hidden={!isActive}
+                className={`relative h-full w-full shrink-0 transition-all duration-500 ${isActive ? "scale-100 opacity-100" : "scale-95 opacity-70"
+                  }`}
               >
-                {/* Vídeo estilo Reels */}
                 <video
                   ref={(el) => {
                     videoRefs.current[index] = el;
                   }}
                   src={videoSrc}
                   muted={isMuted}
-                  loop
                   playsInline
                   preload={index === 0 ? "auto" : "metadata"}
+                  onTimeUpdate={(event) => {
+                    if (!isActive) return;
+                    const video = event.currentTarget;
+                    if (video.duration > 0) {
+                      setProgress((video.currentTime / video.duration) * 100);
+                    }
+                  }}
+                  onEnded={() => {
+                    if (isActive && offers.length > 1) next();
+                  }}
                   className="h-full w-full object-cover"
                 />
 
-                {/* Gradiente escuro inferior para leitura do texto */}
+                {/* Gradiente para destacar texto e botões */}
                 <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/25"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/35"
                   aria-hidden="true"
                 />
 
-                {/* Topo: Badge + Botão de Som */}
-                <div className="absolute left-3 right-3 top-3 flex items-center justify-between">
+                {/* Topo: Badge + Som */}
+                <div className="absolute left-3 right-3 top-7 z-20 flex items-center justify-between">
                   <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-brand-pinkDark shadow-soft backdrop-blur-sm">
                     {badge}
                   </span>
@@ -200,10 +203,15 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
                   </button>
                 </div>
 
-                {/* Base estilo vitrine Reels: Título, descrição, preço e CTA */}
-                <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 p-4 text-white">
+                {/* Base: Informações + CTA com entrada suave */}
+                <div
+                  className={`absolute bottom-0 left-0 right-0 z-20 flex items-end justify-between gap-3 p-5 text-white transition-all duration-500 ${isActive
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-4 opacity-0"
+                    }`}
+                >
                   <div className="min-w-0">
-                    <h3 className="text-lg font-black uppercase leading-tight drop-shadow sm:text-xl">
+                    <h3 className="text-xl font-black uppercase leading-tight drop-shadow sm:text-2xl">
                       {title}
                     </h3>
                     <p className="mt-1 line-clamp-2 text-xs font-medium text-white/85 sm:text-sm">
@@ -225,7 +233,7 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
                     type="button"
                     onClick={() => onNavigate("cardapio")}
                     aria-label={`${t("explore")}: ${title}`}
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-pink text-xl font-bold text-white shadow-lg transition hover:scale-105 hover:bg-brand-pinkDark active:scale-95"
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-pink text-xl font-bold text-white shadow-lg transition hover:scale-105 hover:bg-brand-pinkDark active:scale-95"
                   >
                     <span aria-hidden="true">→</span>
                   </button>
@@ -234,59 +242,29 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
             );
           })}
         </div>
-      </div>
 
-      {/* Controles inferiores compactos */}
-      {offers.length > 1 && (
-        <div className="mt-1 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => setAutoplayEnabled((enabled) => !enabled)}
-            aria-label={autoplayEnabled ? t("pauseCarousel") : t("playCarousel")}
-            aria-pressed={autoplayEnabled}
-            className="grid h-9 w-9 place-items-center rounded-full bg-brand-ink/5 text-sm text-brand-ink/70 transition hover:bg-brand-ink/10"
-          >
-            <span aria-hidden="true">{autoplayEnabled ? "Ⅱ" : "▶"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={previous}
-            aria-label={t("previousPromotion")}
-            className="grid h-9 w-9 place-items-center rounded-full bg-brand-ink/5 text-xl text-brand-ink/70 transition hover:bg-brand-ink/10"
-          >
-            ‹
-          </button>
-          <div
-            role="group"
-            aria-label={t("promotionIndicators")}
-            className="flex items-center gap-1"
-          >
-            {offers.map(({ promotion }, index) => (
-              <button
-                key={promotion.id}
-                type="button"
-                aria-label={`${t("goToPromotion")} ${index + 1}`}
-                aria-pressed={activeIndex === index}
-                onClick={() => goToSlide(index)}
-                className="flex h-9 w-7 items-center justify-center"
-              >
-                <span
-                  className={`h-2 rounded-full transition-all ${activeIndex === index ? "w-5 bg-brand-pink" : "w-2 bg-brand-ink/25"
-                    }`}
-                />
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={next}
-            aria-label={t("nextPromotion")}
-            className="grid h-9 w-9 place-items-center rounded-full bg-brand-ink/5 text-xl text-brand-ink/70 transition hover:bg-brand-ink/10"
-          >
-            ›
-          </button>
-        </div>
-      )}
+        {/* Setas flutuantes laterais (úteis no desktop e toque rápido no mobile) */}
+        {offers.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={previous}
+              aria-label={t("previousPromotion")}
+              className="absolute left-2.5 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-2xl text-white backdrop-blur-md transition hover:bg-black/60 active:scale-95"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label={t("nextPromotion")}
+              className="absolute right-2.5 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-2xl text-white backdrop-blur-md transition hover:bg-black/60 active:scale-95"
+            >
+              ›
+            </button>
+          </>
+        )}
+      </div>
     </section>
   );
 }
