@@ -434,8 +434,8 @@ export function AppBar({
         </div>
       </Row>
       {menuOpen && typeof document !== "undefined" && createPortal(
-          <div
-            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-orange-500 text-white md:hidden"
+        <div
+          className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-orange-500 text-white md:hidden"
           role="dialog"
           aria-modal="true"
           aria-label={t("primaryNavigation")}
@@ -616,14 +616,14 @@ export function SiteFooter() {
               >
                 {t("callNow")}
               </a>
-              <a
+              {/*               <a
                 href={linkWhats(whatsappMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-center font-bold text-white transition hover:-translate-y-0.5"
               >
                 <span aria-hidden="true">💬</span> {t("callToOrder")}
-              </a>
+              </a> */}
               <a
                 href={CONFIG.ifood}
                 target="_blank"
@@ -666,7 +666,7 @@ export function SiteFooter() {
               </svg>
               <span>{t("instagram")}</span>
             </a>
-           
+
 
           </div>
         </div>

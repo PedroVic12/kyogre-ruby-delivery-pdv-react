@@ -102,6 +102,7 @@ function AppContent({ toggleLanguage, theme, toggleTheme }) {
             }}
             onWhats={() => navegar("whatsapp")}
           />
+
           <ChatBot repo={repo} />
           {qrAberto && <QRCodeModal onClose={() => setQrAberto(false)} />}
           {statusNotificacoes !== "idle" && (

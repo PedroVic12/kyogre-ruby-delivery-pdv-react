@@ -26,27 +26,7 @@ export default function DeliveryPage() {
           {t("openIfood")}
         </Button>
       </Card>
-      <Card>
-        <Row gap={14} align="start">
-          <span className="text-4xl">💬</span>
-          <Column gap={4} className="flex-1">
-            <b>{t("whatsappOrder")}</b>
-            <small className="text-brand-ink/60">
-              {t("whatsappDescription")}
-            </small>
-          </Column>
-        </Row>
-        <Button
-          variant="whatsapp"
-          full
-          href={linkWhats(
-            locale === "en" ? "Hi! I'd like to place an order 🍔" : "Olá! Quero fazer um pedido 🍔",
-          )}
-          className="mt-4"
-        >
-          {t("callToOrder")}
-        </Button>
-      </Card>
+
       <Card>
         <Row gap={14} align="start">
           <span className="text-4xl">🥡</span>
@@ -63,7 +43,7 @@ export default function DeliveryPage() {
           href={`tel:${CONFIG.telefoneLink}`}
           className="mt-4"
         >
-          {t("callPhone")} ({CONFIG.telefoneDisplay})
+          {t("callPhone")} {CONFIG.telefoneDisplay}
         </Button>
       </Card>
     </Column>

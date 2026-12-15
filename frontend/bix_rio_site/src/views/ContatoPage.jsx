@@ -23,13 +23,13 @@ export default function ContatoPage() {
           <Button variant="primary" size="sm" href={`tel:${CONFIG.telefoneLink}`}>
             {t("callNow")}
           </Button>
-          <Button
+          {/*           <Button
             variant="whatsapp"
             size="sm"
             href={linkWhats(locale === "en" ? "Hi! I'd like to contact Bix Rio 👋" : undefined)}
           >
             💬 WhatsApp
-          </Button>
+          </Button> */}
           <Button variant="soft" size="sm" href={mapa}>
             {t("openMaps")}
           </Button>

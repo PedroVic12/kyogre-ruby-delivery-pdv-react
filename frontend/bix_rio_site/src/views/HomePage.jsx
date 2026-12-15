@@ -20,12 +20,12 @@ export default function HomePage({ repo, onAdd, go }) {
 
   return (
     <Column gap={28}>
-      {/* <section>
+      {<section>
         <h1 className="text-xl font-extrabold leading-tight text-brand-ink sm:text-2xl">
           {t("homeSeoTitle")}
         </h1>
         <p className="mt-1 text-sm text-brand-ink/60">{t("homeSeoDescription")}</p>
-      </section> */}
+      </section>}
       <PromotionsCarousel repo={repo} onNavigate={go} />
       {/* <section>
         <SectionTitle title={t("popularTitle")} subtitle={t("popularSubtitle")} />
@@ -72,13 +72,17 @@ export default function HomePage({ repo, onAdd, go }) {
             <Button variant="primary" size="sm" href={`tel:${CONFIG.telefoneLink}`}>
               {t("callNow")}
             </Button>
-            <Button
+
+
+            {/*             <Button
               variant="whatsapp"
               size="sm"
               href={linkWhats(locale === "en" ? "Hi! I'd like to contact Bix Rio 👋" : undefined)}
             >
               💬 WhatsApp
             </Button>
+ */}
+
             <Button variant="soft" size="sm" href={CONFIG.googleReviews}>
               {t("seeReviews")}
             </Button>

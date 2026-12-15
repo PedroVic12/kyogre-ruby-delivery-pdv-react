@@ -217,11 +217,11 @@ export default function PromotionsCarousel({ repo, onNavigate }) {
                     <p className="mt-1 line-clamp-2 text-xs font-medium text-white/85 sm:text-sm">
                       {description}
                     </p>
-                    {item?.temPreco && (
+                    {/*       {item?.temPreco && (
                       <span className="mt-2 inline-block rounded-full bg-brand-pink px-2.5 py-0.5 text-xs font-extrabold text-white">
                         {brl(item.preco)}
                       </span>
-                    )}
+                    )} */}
                     {item && (
                       <span className="sr-only">
                         {localizedProduct(item, locale, "nome")}
