@@ -139,7 +139,7 @@ function AppContent({ toggleLanguage, theme, toggleTheme }) {
       {!carregandoMenu && origemDados === "exemplo" && (
         <div
           role="status"
-          className="mb-4 rounded-xl border border-brand-ink/10 bg-brand-pink/5 px-3 py-2 text-center text-xs text-brand-ink/60"
+          className="mb-4 rounded-xl border border-bbrand-ink/10 bg-brand-pink/5 px-3 py-2 text-center text-xs text-brand-ink/60"
         >
           {t("demoMenu")}
           {erroMenu && <span className="block">{t("menuLoadError")}</span>}
