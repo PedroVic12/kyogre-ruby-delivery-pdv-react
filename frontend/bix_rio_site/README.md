@@ -19,22 +19,26 @@ npm install
 npm run dev
 ```
 
-O Next serve `/api/menu` e `/api/push` no mesmo domínio do site. As rotas usam
-Turso/libSQL, um banco hospedado compatível com SQLite. Não é necessário iniciar
-o servidor Express antigo para o site; os outros endpoints de pedidos não são
-substituídos por esta API.
+O Next serve `/api/menu` e `/api/push` no mesmo domínio do site. 
+
+As rotas usamTurso/libSQL, um banco hospedado compatível com SQLite.
 
 ## Deploy no Vercel e SEO
 
-Configure o diretório `frontend/bix_rio_site` como Root Directory no projeto
-Vercel. As rotas `/api/menu` e `/api/push` são funções Next.js no mesmo domínio;
+As rotas `/api/menu` e `/api/push` são funções Next.js no mesmo domínio;
+
 não configure `SITE_API_ORIGIN` nem aponte o proxy do site para ele próprio.
+
 Crie um banco no Turso e configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` no
-ambiente do Vercel. Configure também `MENU_IMPORT_TOKEN`,
+ambiente do Vercel. 
+
+Configure também `MENU_IMPORT_TOKEN`,
+
 `PUSH_ADMIN_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
+
 Use valores separados para Production, Preview e Development quando apropriado.
-Os dados do cardápio e inscrições push ficam no banco Turso, não no filesystem
-efêmero de uma função Vercel.
+
+Os dados do cardápio e inscrições push ficam no banco Turso, não no filesystem efêmero de uma função Vercel.
 
 O build não precisa de credenciais do Turso para compilar; as chamadas da API
 retornam erro explícito até que as variáveis de runtime estejam configuradas.
@@ -121,7 +125,7 @@ Links oficiais: [SEO Starter Guide][seo-guide], [sitemaps][sitemaps],
 [review-guidance]: https://support.google.com/business/answer/3474122
 [review-link]: https://support.google.com/business/answer/16816815
 
-## Fluxo do cardápio: iFood → Excel → revisão → SQLite
+## Raspagrm de dados com Python: iFood → Excel → revisão → SQLite
 
 Instale as dependências Python uma vez:
 
