@@ -1,27 +1,29 @@
-# Bix Rio site
+# Bix Rio Site
 
-Site da Bix Rio em Next.js App Router. O `src/App.jsx` mantém a interface e os
-controladores existentes; o App Router oferece URLs localizadas e metadados
-renderizados no servidor.
+**Versão atual do projeto:** `1.0.0` (definida em `package.json`).
+
+Site da Bix Rio desenvolvido com React e Next.js App Router. O App Router
+oferece páginas localizadas, rotas de API e metadados renderizados no servidor.
 
 ## Executar
 
 Configure `.env.local` a partir de `.env.example`. Para desenvolver sem
 compartilhar dados com produção, use um banco Turso separado ou um arquivo
 SQLite local com `TURSO_DATABASE_URL=file:./data/menu.sqlite3`. Crie a pasta
-`data/` antes de iniciar o Next se ela ainda não existir.
+`data/` antes de iniciar o Next se ela ainda não existir. Na primeira
+instalação, use `npm ci` para instalar as dependências do `package-lock.json`.
 
 Inicie o site e as rotas de API integradas:
 
 ```bash
 mkdir -p data
-npm install
+npm ci
 npm run dev
 ```
 
-O Next serve `/api/menu` e `/api/push` no mesmo domínio do site. 
+O Next serve `/api/menu` e `/api/push` no mesmo domínio do site.
 
-As rotas usamTurso/libSQL, um banco hospedado compatível com SQLite.
+As rotas usam Turso/libSQL, um banco hospedado compatível com SQLite.
 
 ## Deploy no Vercel e SEO
 
@@ -30,7 +32,7 @@ As rotas `/api/menu` e `/api/push` são funções Next.js no mesmo domínio;
 não configure `SITE_API_ORIGIN` nem aponte o proxy do site para ele próprio.
 
 Crie um banco no Turso e configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` no
-ambiente do Vercel. 
+ambiente do Vercel.
 
 Configure também `MENU_IMPORT_TOKEN`,
 
@@ -262,8 +264,9 @@ transparente e margem segura. O manifesto mantém também os ícones PWA de 192 
 `.ico`; não o use como favicon `.ico` sem exportá-lo para o formato/extensão
 corretos. O site não depende desse arquivo.
 
-## Build
+## Verificação
 
 ```bash
+npm test
 npm run build
 ```
