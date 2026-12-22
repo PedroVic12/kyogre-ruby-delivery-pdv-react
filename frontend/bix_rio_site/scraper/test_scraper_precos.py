@@ -1,7 +1,9 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+import sqlite3
+from unittest.mock import Mock, patch
 
 import pandas as pd
 import requests
@@ -12,12 +14,14 @@ from scraper_precos import (
     MENU_ENDPOINT,
     RESTAURANT_URL,
     extract_items,
+    extract_items_from_html,
     fetch_menu,
     parse_price,
     restaurant_id_from_url,
     save_menu_excel,
 )
 from cli import read_menu_excel
+from cli import publish_excel, save_menu_sqlite
 
 
 class ScraperFormatTests(unittest.TestCase):
@@ -44,7 +48,33 @@ class ScraperFormatTests(unittest.TestCase):
     def test_price_parser_accepts_reais_or_centavos(self):
         self.assertEqual(parse_price("34,90"), 34.9)
         self.assertEqual(parse_price(3490), 34.9)
+        self.assertEqual(parse_price("R$ 15,00"), 15)
+        self.assertIsNone(parse_price("A partir de R$ 1.234,56"))
         self.assertIsNone(parse_price("indisponível"))
+
+    def test_extracts_items_and_formatted_prices_from_ifood_html(self):
+        html = """
+        <div class="restaurant-menu-group">
+          <h2 class="restaurant-menu-group__title">Café da manhã</h2>
+          <ul>
+            <li data-test-id="restaurant-menu-group-item">
+              <h3 class="dish-card__description">Pão com ovo</h3>
+              <span class="dish-card__details">Pão, ovo e queijo</span>
+              <span data-test-id="dish-card-price">R$ 11,50</span>
+              <img src="https://example.test/pao.jpg" alt="Pão com ovo">
+            </li>
+          </ul>
+        </div>
+        """
+
+        items = extract_items_from_html(html)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["nome"], "Pão com ovo")
+        self.assertEqual(items[0]["descricao"], "Pão, ovo e queijo")
+        self.assertEqual(items[0]["preco"], 11.5)
+        self.assertEqual(items[0]["categoria"], "Café da manhã")
+        self.assertEqual(items[0]["imagem"], "https://example.test/pao.jpg")
 
     def test_restaurant_id_is_read_from_ifood_url(self):
         self.assertEqual(
@@ -155,6 +185,77 @@ class ScraperFormatTests(unittest.TestCase):
         self.assertEqual(published_items[0]["descricao"], "Descrição revisada")
         self.assertEqual(published_items[0]["tags"], ["mais pedido"])
         self.assertTrue(published_items[0]["destaque"])
+
+    def test_sqlite_export_replaces_current_menu_and_keeps_each_snapshot(self):
+        source_items = [
+            {
+                "id": "bebidas-suco",
+                "nome": "Suco natural",
+                "descricao": "",
+                "preco": 12.9,
+                "categoria": "Bebidas",
+                "unidade": "",
+                "tags": ["natural"],
+                "destaque": False,
+                "disponivel": True,
+                "imagem": "",
+                "nome_en": "",
+                "descricao_en": "",
+            }
+        ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "cardapio.sqlite3"
+            save_menu_sqlite(source_items, database)
+            revised_items = [dict(source_items[0], preco=13.5)]
+            save_menu_sqlite(revised_items, database)
+
+            with sqlite3.connect(database) as connection:
+                current = pd.read_sql_query("SELECT * FROM cardapio_atual", connection)
+                history = pd.read_sql_query("SELECT * FROM cardapio_historico", connection)
+
+        self.assertEqual(current.loc[0, "preco"], 13.5)
+        self.assertEqual(current.loc[0, "tags"], '["natural"]')
+        self.assertEqual(len(history), 2)
+
+    def test_publish_creates_frontend_menu_json_and_sqlite_backup_without_api(self):
+        source_items = [
+            {
+                "id": "bebidas-suco",
+                "nome": "Suco natural",
+                "descricao": "",
+                "preco": 12.9,
+                "categoria": "Bebidas",
+                "unidade": "",
+                "tags": ["natural"],
+                "destaque": False,
+                "disponivel": True,
+                "imagem": "",
+                "nome_en": "",
+                "descricao_en": "",
+            }
+        ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            workbook = save_menu_excel(source_items, Path(directory) / "menu.xlsx")
+            sqlite_file = Path(directory) / "cardapio.sqlite3"
+            site_menu = Path(directory) / "public" / "menu.json"
+
+            with patch("cli.requests.post") as post:
+                result = publish_excel(
+                    workbook,
+                    sqlite_file,
+                    site_menu,
+                )
+
+                self.assertEqual(result["imported"], 1)
+                self.assertEqual(result["sqlite_backup"], str(sqlite_file))
+                self.assertEqual(result["site_menu"], str(site_menu))
+                self.assertEqual(
+                    json.loads(site_menu.read_text(encoding="utf-8")),
+                    {"itens": source_items},
+                )
+                post.assert_not_called()
 
 
 if __name__ == "__main__":

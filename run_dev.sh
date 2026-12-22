@@ -76,7 +76,7 @@ wake_remote_api() {
     return 1
 }
 
-start_frontend() {
+ensure_frontend_dependencies() {
     local relative_path="$1"
     local project="$ROOT/$relative_path"
 
@@ -92,7 +92,15 @@ start_frontend() {
             return 1
         fi
     fi
+}
 
+start_frontend() {
+    local relative_path="$1"
+    local project="$ROOT/$relative_path"
+
+    if ! ensure_frontend_dependencies "$relative_path"; then
+        return 1
+    fi
     printf 'Iniciando %s...\n' "$relative_path"
     npm --prefix "$project" run dev &
     PIDS+=("$!")
@@ -106,7 +114,7 @@ for frontend in "${FRONTENDS[@]}"; do
     fi
 done
 
-printf '\nServiços iniciados. A API remota usada pelo projeto é %s\n' "$API_URL"
+printf '\nServiços iniciados. A API remota do Kyogre é %s\n' "$API_URL"
 printf 'Pressione Ctrl+C para encerrar os frontends.\n'
 
 while true; do

@@ -46,6 +46,12 @@ de API usadas pelo código dos frontends. O menu requer Python 3 e o pacote
 Rich (instale com `python3 -m pip install rich`); o launcher também usa
 Node.js/npm e `curl`.
 
+Ao selecionar o Bix Rio (opções 2 ou 3), o launcher inicia o Next.js. O menu é
+lido diretamente do arquivo estático `frontend/bix_rio_site/public/menu.json`;
+não depende da API FastAPI nem de credenciais de banco. Consulte o
+[README do Bix Rio](frontend/bix_rio_site/README.md) para gerar esse arquivo a
+partir do Excel e arquivar os dados em SQLite.
+
 ## Executar um projeto separadamente
 
 ### Kyogre PDV
@@ -66,16 +72,14 @@ npm run build
 
 ```bash
 cd frontend/bix_rio_site
-if [ ! -f .env.local ]; then cp .env.example .env.local; fi
-mkdir -p data
 npm ci
 npm run dev
 ```
 
-O Next.js usa a porta `3000`. Revise as variáveis de `.env.local` antes de
-conectar a um banco ou serviço remoto. Para desenvolvimento local, o exemplo
-usa SQLite/libSQL; em produção, configure as credenciais do Turso e os tokens
-necessários no ambiente de deploy.
+O Next.js usa a porta `3000` e busca o cardápio em `public/menu.json`, sem
+exigir `.env.local` ou API. O arquivo `.env.example` contém configurações
+opcionais usadas pelas notificações push; elas não são necessárias para exibir
+o cardápio.
 
 Detalhes de rotas, SEO, scraper, notificações e deploy estão no
 [README do Bix Rio Site](frontend/bix_rio_site/README.md).

@@ -4,6 +4,7 @@
 import argparse
 import re
 import unicodedata
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,6 +20,7 @@ RESTAURANT_URL = (
     f"{RESTAURANT_SLUG}/{RESTAURANT_ID}"
 )
 MENU_ENDPOINT = RESTAURANT_URL
+DEFAULT_HTML = Path(__file__).resolve().parent / "code_ifood_menu_restaurant.html"
 
 HEADERS = {
     "Accept": "application/json, text/plain, */*",
@@ -70,11 +72,20 @@ def restaurant_id_from_url(url):
 def parse_price(value):
     if value is None:
         return None
+
+    text = str(value).strip()
+    match = re.search(r"\d[\d.]*,\d{1,2}|\d+(?:\.\d{1,2})?", text)
+    if not match:
+        return None
+
     try:
-        price = float(str(value).replace(",", "."))
+        normalized = match.group(0)
+        if "," in normalized:
+            normalized = normalized.replace(".", "").replace(",", ".")
+        price = float(normalized)
     except (TypeError, ValueError):
         return None
-    if price > 500:
+    if price > 500 and "R$" not in text:
         price /= 100
     return round(price, 2) if 0 < price <= 500 else None
 
@@ -139,6 +150,83 @@ def extract_items(payload):
     return items
 
 
+class _MenuHTMLParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.categories = []
+        self.category_name = "Outros"
+        self.item = None
+        self.capture = None
+        self.capture_tag = None
+        self.capture_text = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        classes = attributes.get("class", "").split()
+
+        if tag == "h2" and "restaurant-menu-group__title" in classes:
+            self._start_capture("category", tag)
+        elif tag == "li" and attributes.get("data-test-id") == "restaurant-menu-group-item":
+            self.item = {
+                "name": "",
+                "description": "",
+                "price": None,
+                "image": {},
+            }
+        elif self.item is not None:
+            if tag == "h3" and "dish-card__description" in classes:
+                self._start_capture("name", tag)
+            elif tag == "span" and "dish-card__details" in classes:
+                self._start_capture("description", tag)
+            elif tag == "span" and attributes.get("data-test-id") == "dish-card-price":
+                self._start_capture("price", tag)
+            elif tag == "img":
+                self.item["image"] = {
+                    "url": attributes.get("src", ""),
+                    "alt": attributes.get("alt", ""),
+                }
+
+    def handle_endtag(self, tag):
+        if tag == self.capture_tag:
+            value = " ".join(" ".join(self.capture_text).split())
+            if self.capture == "category":
+                self.category_name = value or "Outros"
+            elif self.item is not None and self.capture:
+                self.item[self.capture] = value
+            self.capture = None
+            self.capture_tag = None
+            self.capture_text = []
+        elif tag == "li" and self.item is not None:
+            if not self.categories or self.categories[-1]["name"] != self.category_name:
+                self.categories.append({"name": self.category_name, "items": []})
+            self.categories[-1]["items"].append(self.item)
+            self.item = None
+
+    def handle_data(self, data):
+        if self.capture is not None:
+            self.capture_text.append(data)
+
+    def _start_capture(self, field, tag):
+        self.capture = field
+        self.capture_tag = tag
+        self.capture_text = []
+
+
+def extract_items_from_html(html):
+    if not isinstance(html, str):
+        raise ValueError("O conteúdo HTML do cardápio deve ser texto.")
+    parser = _MenuHTMLParser()
+    parser.feed(html)
+    items = extract_items({"categories": parser.categories})
+    if not items:
+        raise ValueError("O HTML não contém itens disponíveis com nome e preço.")
+    return items
+
+
+def load_menu_html(filename=DEFAULT_HTML):
+    return extract_items_from_html(Path(filename).read_text(encoding="utf-8"))
+
+
 def validate_excel_destination(destination):
     destination = Path(destination)
     if destination.suffix.lower() != ".xlsx":
@@ -195,14 +283,15 @@ def save_menu_excel(items, destination):
 def main():
     parser = argparse.ArgumentParser(description="Gera um Excel editável do cardápio da Bix Rio.")
     parser.add_argument("--url", default=RESTAURANT_URL, help="URL pública do restaurante no iFood")
+    parser.add_argument("--html", type=Path, help="Arquivo HTML do cardápio já extraído do iFood")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT, help="Arquivo .xlsx de destino")
     args = parser.parse_args()
 
     try:
         output = validate_excel_destination(args.out)
-        items = fetch_menu(args.url)
+        items = load_menu_html(args.html) if args.html else fetch_menu(args.url)
         output = save_menu_excel(items, output)
-    except (requests.RequestException, ValueError) as error:
+    except (OSError, requests.RequestException, ValueError) as error:
         parser.exit(1, f"Erro ao gerar o Excel do cardápio: {error}\n")
 
     print(f"Exportados {len(items)} itens para {output}")

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bix-rio-v4";
+const CACHE_NAME = "bix-rio-v5";
 const APP_SHELL = [
   "/pt",
   "/en",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname === "/api/menu") {
+  if (url.pathname === "/menu.json") {
     event.respondWith(
       fetch(request)
         .then(async (response) => {

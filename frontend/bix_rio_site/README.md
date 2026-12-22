@@ -1,51 +1,30 @@
 # Bix Rio Site
 
-**Versão atual do projeto:** `1.0.0` (definida em `package.json`).
+**Versão atual do projeto:** `2.2.1` (definida em `package.json`).
 
 Site da Bix Rio desenvolvido com React e Next.js App Router. O App Router
 oferece páginas localizadas, rotas de API e metadados renderizados no servidor.
 
-## Executar
+## Executar o site
 
-Configure `.env.local` a partir de `.env.example`. Para desenvolver sem
-compartilhar dados com produção, use um banco Turso separado ou um arquivo
-SQLite local com `TURSO_DATABASE_URL=file:./data/menu.sqlite3`. Crie a pasta
-`data/` antes de iniciar o Next se ela ainda não existir. Na primeira
-instalação, use `npm ci` para instalar as dependências do `package-lock.json`.
+O menu não precisa de API, banco remoto nem credenciais em `.env.local`. O
+comando `scraper/cli.py publish` converte o Excel em `public/menu.json`, que o
+frontend carrega diretamente como arquivo estático.
 
-Inicie o site e as rotas de API integradas:
+Para iniciar:
 
 ```bash
-mkdir -p data
 npm ci
 npm run dev
 ```
 
-O Next serve `/api/menu` e `/api/push` no mesmo domínio do site.
+O scraper também mantém a planilha publicada em SQLite local para histórico e análises.
 
-As rotas usam Turso/libSQL, um banco hospedado compatível com SQLite.
+python scraper/cli.py publish --file scraper/output/cardapio_bixrio.xlsx
+
+---
 
 ## Deploy no Vercel e SEO
-
-As rotas `/api/menu` e `/api/push` são funções Next.js no mesmo domínio;
-
-não configure `SITE_API_ORIGIN` nem aponte o proxy do site para ele próprio.
-
-Crie um banco no Turso e configure `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` no
-ambiente do Vercel.
-
-Configure também `MENU_IMPORT_TOKEN`,
-
-`PUSH_ADMIN_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
-
-Use valores separados para Production, Preview e Development quando apropriado.
-
-Os dados do cardápio e inscrições push ficam no banco Turso, não no filesystem efêmero de uma função Vercel.
-
-O build não precisa de credenciais do Turso para compilar; as chamadas da API
-retornam erro explícito até que as variáveis de runtime estejam configuradas.
-Copie `.env.example` para `.env.local` no desenvolvimento e não envie segredos
-ao Git.
 
 Quando o domínio estiver definido, configure também
 `NEXT_PUBLIC_SITE_URL=https://bixrio.vercel.app`. Se essa variável não estiver
@@ -127,60 +106,68 @@ Links oficiais: [SEO Starter Guide][seo-guide], [sitemaps][sitemaps],
 [review-guidance]: https://support.google.com/business/answer/3474122
 [review-link]: https://support.google.com/business/answer/16816815
 
-## Raspagrm de dados com Python: iFood → Excel → revisão → SQLite
+## Do scraper ao site: Excel e SQLite local
 
-Instale as dependências Python uma vez:
+O Excel é a planilha editável. O comando de publicação gera o JSON estático
+usado pelo frontend e mantém uma cópia `scraper/output/cardapio_bixrio.sqlite3`
+para histórico e análise. Não faz chamadas HTTP, login ou importação em API.
+
+### 1. Instalar dependências do scraper
+
+Na pasta `frontend/bix_rio_site`:
 
 ```bash
 python -m pip install -r scraper/requirements.txt
 ```
 
-1. Raspe o cardápio para uma planilha editável:
+### 2. Gerar e revisar o Excel
 
-   ```bash
-   python scraper/cli.py scrape
-   ```
+```bash
+python scraper/cli.py scrape
+```
 
-   O scraper aceita a URL curta do restaurante Bix Rio ou a URL completa com
-   UUID e continua exportando apenas `.xlsx`. A constante `BIG_BI_URL` é uma
-   referência visual e não é uma fonte de dados do scraper: o parser atual é
-   específico para o iFood e não importa cardápios de outros restaurantes.
-   O iFood pode negar acessos automatizados
-   com HTTP 403; nesse caso, o scraper informa que é necessário usar uma
-   integração oficial ou uma planilha exportada pelo portal do parceiro, sem
-   tentar contornar o bloqueio. A URL da página do restaurante não é uma API
-   JSON pública documentada; a resposta precisa ser autorizada e compatível com
-   o formato esperado pelo parser. Para executar o script diretamente:
+O arquivo padrão é `scraper/output/cardapio_bixrio.xlsx`. O scraper aceita a
+URL curta ou completa do Bix Rio no iFood. Se já tiver salvo o HTML do
+cardápio, também pode usar:
 
-   ```bash
-   python scraper/scraper_precos.py \
-     --url https://www.ifood.com.br/delivery/rio-de-janeiro-rj/bix-rio---santa-clara-copacabana/6b962527-6e4d-49d0-8f69-0519aec47ae5 \
-     --out scraper/output/cardapio_bixrio.xlsx
-   ```
+```bash
+python scraper/cli.py scrape \
+  --html scraper/code_ifood_menu_restaurant.html \
+  --out scraper/output/cardapio_bixrio.xlsx
+```
 
-   Não use `--out ../public/menu.json`: o destino deve ser uma planilha `.xlsx`,
-   que depois é revisada e publicada pelo comando `python scraper/cli.py publish`.
+O parser lê nome, descrição, categoria, imagem e preço em reais. A planilha
+pode ser revisada no Excel ou com pandas antes da publicação. Ela inclui
+`id`, `nome`, `descricao`, `preco`, `categoria`, `unidade`, `tags`,
+`destaque`, `disponivel`, `imagem`, `nome_en` e `descricao_en`.
 
-2. Revise ou altere `scraper/output/cardapio_bixrio.xlsx` com Excel ou pandas.
-   As colunas incluem `id`, `nome`, `descricao`, `preco`, `categoria`, `tags`,
-   `destaque`, `disponivel`, `imagem`, `nome_en` e `descricao_en`.
-3. Configure `MENU_IMPORT_TOKEN` no Vercel e o mesmo valor como
-   `MENU_API_TOKEN` no terminal Python. Em seguida publique a planilha revisada:
+### 3. Atualizar o cardápio do site
 
-   ```bash
-   python scraper/cli.py publish
-   ```
+Na pasta `frontend/bix_rio_site`, rode:
 
-O comando `publish` valida IDs, campos e preços; converte a planilha em dados
-para a API e substitui o cardápio no Turso/libSQL numa operação transacional. O
-tráfego da API usa JSON como formato de transporte, mas **não gera nem usa um
-arquivo JSON para armazenar o cardápio**. Turso usa SQLite/libSQL hospedado; a
-planilha Excel continua sendo a cópia editável para revisão.
+```bash
+python scraper/cli.py publish --file scraper/output/cardapio_bixrio.xlsx
+```
 
-O site busca `GET /api/menu`. Se a API ainda não tiver itens ou estiver
-indisponível, usa o cardápio de demonstração e informa o fallback. O Excel
-permanece como a cópia editável para a próxima revisão. O scraper não altera a
-planilha anterior se a consulta ao iFood falhar.
+O comando gera/atualiza `public/menu.json` para o frontend e salva:
+
+* `cardapio_atual`: a versão mais recente da planilha;
+* `cardapio_historico`: cada versão publicada, com data e hora;
+* `public/menu.json`: arquivo servido pelo site, sem API de cardápio.
+
+As tabelas SQLite ficam em `scraper/output/cardapio_bixrio.sqlite3`. Não há
+token ou configuração `.env.local` para publicar o cardápio.
+
+Exemplo de consulta analítica local:
+
+```bash
+python -c 'import sqlite3,pandas as pd; db=sqlite3.connect("scraper/output/cardapio_bixrio.sqlite3"); print(pd.read_sql_query("SELECT categoria, COUNT(*) AS itens, ROUND(AVG(preco), 2) AS preco_medio FROM cardapio_atual GROUP BY categoria", db).to_string(index=False))'
+```
+
+O frontend busca `/menu.json`. Para testar localmente, inicie ou reinicie
+`npm run dev` depois de gerar o arquivo. Para atualizar o site publicado, faça
+deploy do frontend incluindo `public/menu.json` atualizado. A planilha Excel e
+a cópia SQLite permanecem disponíveis para revisão e análises futuras.
 
 Testes:
 
@@ -228,13 +215,7 @@ VAPID_PUBLIC_KEY=...
 VAPID_PRIVATE_KEY=...
 VAPID_SUBJECT=mailto:contato@seudominio.com
 PUSH_ADMIN_TOKEN=...
-MENU_IMPORT_TOKEN=...
 ```
-
-Use `MENU_IMPORT_TOKEN` também como `MENU_API_TOKEN` no ambiente Python.
-`MENU_API_URL` pode apontar para outro endereço; por padrão é
-`http://localhost:3000/api/menu/import`. Para publicar no site online, use
-`https://bixrio.vercel.app/api/menu/import`.
 
 O botão de sino pede consentimento e permite cancelar a inscrição. As
 notificações programadas são definidas em

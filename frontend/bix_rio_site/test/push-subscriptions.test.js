@@ -4,11 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-test("menu API protects imports and serves items persisted in SQLite", async () => {
+test("push subscription routes persist subscriptions in SQLite", async () => {
   const directory = mkdtempSync(join(tmpdir(), "bix-rio-menu-api-"));
   const databaseFile = join(directory, "menu.sqlite3");
   const previousUrl = process.env.TURSO_DATABASE_URL;
-  const previousMenuToken = process.env.MENU_IMPORT_TOKEN;
   const previousPushToken = process.env.PUSH_ADMIN_TOKEN;
   const previousVapidKeys = [
     process.env.VAPID_PUBLIC_KEY,
@@ -16,7 +15,6 @@ test("menu API protects imports and serves items persisted in SQLite", async () 
     process.env.VAPID_SUBJECT,
   ];
   process.env.TURSO_DATABASE_URL = `file:${databaseFile}`;
-  process.env.MENU_IMPORT_TOKEN = "test-import-token";
   process.env.PUSH_ADMIN_TOKEN = "test-push-token";
   delete process.env.VAPID_PUBLIC_KEY;
   delete process.env.VAPID_PRIVATE_KEY;
@@ -24,75 +22,16 @@ test("menu API protects imports and serves items persisted in SQLite", async () 
 
   let database;
   try {
-    const [{ POST }, { GET }, { POST: subscribe, DELETE: unsubscribe }, { POST: sendPush }, databaseModule] =
-      await Promise.all([
-      import("../src/app/api/menu/import/route.js"),
-      import("../src/app/api/menu/route.js"),
+    const [
+      { POST: subscribe, DELETE: unsubscribe },
+      { POST: sendPush },
+      databaseModule,
+    ] = await Promise.all([
       import("../src/app/api/push/subscribe/route.js"),
       import("../src/app/api/push/send/route.js"),
       import("../src/lib/site-database.js"),
-      ]);
+    ]);
     database = await databaseModule.getSiteDatabase();
-
-    const unauthorized = await POST(
-      new Request("http://localhost/api/menu/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: [] }),
-      }),
-    );
-    assert.equal(unauthorized.status, 401);
-
-    const imported = await POST(
-      new Request("http://localhost/api/menu/import", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer test-import-token",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          items: [
-            {
-              id: "bix-burger",
-              nome: "Bix Burger",
-              categoria: "Hambúrgueres",
-              preco: 29.9,
-              tags: ["artesanal"],
-            },
-          ],
-        }),
-      }),
-    );
-    assert.equal(imported.status, 200);
-    assert.deepEqual(await imported.json(), { imported: 1 });
-
-    const menuResponse = await GET();
-    assert.equal(menuResponse.status, 200);
-    const menu = await menuResponse.json();
-    assert.equal(menu.itens.length, 1);
-    assert.equal(menu.itens[0].id, "bix-burger");
-    assert.equal(menu.itens[0].preco, 29.9);
-    assert.deepEqual(menu.itens[0].tags, ["artesanal"]);
-
-    const invalidImport = await POST(
-      new Request("http://localhost/api/menu/import", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer test-import-token",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          items: [
-            { id: "duplicate", nome: "First", categoria: "Combos" },
-            { id: "duplicate", nome: "Second", categoria: "Combos" },
-          ],
-        }),
-      }),
-    );
-    assert.equal(invalidImport.status, 400);
-    const unchangedMenu = await GET();
-    assert.equal(unchangedMenu.status, 200);
-    assert.equal((await unchangedMenu.json()).itens[0].id, "bix-burger");
 
     const subscription = {
       endpoint: "https://push.example.test/subscription",
@@ -138,8 +77,6 @@ test("menu API protects imports and serves items persisted in SQLite", async () 
     rmdirSync(directory);
     if (previousUrl === undefined) delete process.env.TURSO_DATABASE_URL;
     else process.env.TURSO_DATABASE_URL = previousUrl;
-    if (previousMenuToken === undefined) delete process.env.MENU_IMPORT_TOKEN;
-    else process.env.MENU_IMPORT_TOKEN = previousMenuToken;
     if (previousPushToken === undefined) delete process.env.PUSH_ADMIN_TOKEN;
     else process.env.PUSH_ADMIN_TOKEN = previousPushToken;
     ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"].forEach((key, index) => {

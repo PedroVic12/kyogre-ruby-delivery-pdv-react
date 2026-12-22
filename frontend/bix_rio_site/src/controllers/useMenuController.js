@@ -11,10 +11,29 @@ export function useMenuController() {
   useEffect(() => {
     let cancelado = false;
 
-    fetch("/api/menu")
-      .then((response) =>
-        response.ok ? response.json() : Promise.reject(new Error("Não foi possível carregar o cardápio.")),
-      )
+    fetch("/menu.json")
+      .then(async (response) => {
+        const body = await response.text();
+        let dados = null;
+        try {
+          dados = body ? JSON.parse(body) : null;
+        } catch {
+          if (!response.ok) {
+            throw new Error(
+              body || `Não foi possível carregar o cardápio (HTTP ${response.status}).`,
+            );
+          }
+          throw new Error("A API do cardápio retornou uma resposta inválida.");
+        }
+        if (!response.ok) {
+          throw new Error(
+            dados?.detail ||
+              dados?.error ||
+              `Não foi possível carregar o cardápio (HTTP ${response.status}).`,
+          );
+        }
+        return dados;
+      })
       .then((dados) => {
         const itens = Array.isArray(dados) ? dados : dados.itens || [];
         const formatoValido =
@@ -32,11 +51,11 @@ export function useMenuController() {
         }
         if (!cancelado) {
           setRepo(new MenuRepository(itens));
-          setOrigemDados("scraped");
+          setOrigemDados("planilha");
         }
       })
       .catch((error) => {
-        console.error("Cardápio remoto inválido ou indisponível; usando dados de demonstração:", error);
+        console.error("Planilha do cardápio inválida ou indisponível; usando dados de demonstração:", error);
         if (!cancelado) setErroMenu(error.message);
       })
       .finally(() => {
